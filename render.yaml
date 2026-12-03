@@ -1,0 +1,19 @@
+# Render Blueprint: hosts Hemo Sense online for free from this GitHub repository.
+# The free plan's disk is temporary: the SQLite database starts fresh (with the demo
+# accounts and tests) after every deploy or restart, and accounts made online are lost.
+services:
+  - type: web
+    name: hemo-sense
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # One worker because SQLite does not like several processes writing at once.
+    startCommand: flask --app run seed-demo && gunicorn run:app --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SECRET_KEY
+        generateValue: true
+      # Password for all four demo accounts online. Render asks for it when the Blueprint is created.
+      - key: DEMO_PASSWORD
+        sync: false

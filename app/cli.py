@@ -1,4 +1,5 @@
 """Command-line helpers:  flask --app run create-admin | seed-demo | train"""
+import os
 from datetime import date
 
 import click
@@ -38,9 +39,14 @@ def register_cli(app):
             click.echo("Demo data already exists.")
             return
 
+        # Online, the README passwords are public, so one private password replaces them.
+        demo_pw = os.environ.get("DEMO_PASSWORD")
+        if os.environ.get("RENDER") and not demo_pw:
+            raise click.ClickException("Set DEMO_PASSWORD before seeding an online server.")
+
         def mk(name, email, role, pw):
             u = User(name=name, email=email, role=role)
-            u.set_password(pw)
+            u.set_password(demo_pw or pw)
             db.session.add(u)
             return u
 

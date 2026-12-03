@@ -20,8 +20,13 @@ csrf = CSRFProtect()
 def create_app(test_config: dict | None = None) -> Flask:
     app = Flask(__name__, instance_relative_config=True)
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
+    hosted = bool(os.environ.get("RENDER"))  # Render sets RENDER=true on its servers
+    if hosted and not os.environ.get("SECRET_KEY"):
+        raise RuntimeError("Set the SECRET_KEY environment variable before running online.")
     app.config.update(
         SECRET_KEY=os.environ.get("SECRET_KEY", "change-me-in-production"),
+        SESSION_COOKIE_SECURE=hosted,  # cookies only over HTTPS online
+        REMEMBER_COOKIE_SECURE=hosted,
         SQLALCHEMY_DATABASE_URI=os.environ.get(
             "DATABASE_URL", f"sqlite:///{Path(app.instance_path) / 'hemo_sense.db'}"),
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
