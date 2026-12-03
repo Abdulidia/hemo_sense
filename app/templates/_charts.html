@@ -1,0 +1,66 @@
+{# Trend chart for one parameter at a time, with the normal range shaded.
+   Needs: series (dates + values), ranges (param -> ReferenceRange), sex #}
+{% set bounds = {} %}
+{% for p, r in ranges.items() %}{% set _ = bounds.update({p: r.bounds(sex)}) %}{% endfor %}
+<div class="card">
+  <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
+    <span>تطور القيم عبر الزمن</span>
+    <select id="paramSel" class="form-select form-select-sm w-auto">
+      {% for p in ['HGB','MCV','MCH','MCHC','RBC','HCT','WBC','PLT','LYMp','NEUTp','LYMn','NEUTn','PDW','PCT'] %}
+        <option value="{{ p }}">{{ p }} — {{ ranges[p].unit if ranges.get(p) else '' }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="card-body">
+    {% if series.dates|length < 2 %}
+      <p class="muted mb-0">يظهر الرسم البياني بعد إضافة تحليلين على الأقل.</p>
+    {% else %}
+      <div style="height: 320px"><canvas id="trend" role="img" aria-label="رسم تطور القيمة المختارة"></canvas></div>
+      <p class="small muted mt-2 mb-0">المنطقة الخضراء = المدى الطبيعي.</p>
+    {% endif %}
+  </div>
+</div>
+{% if series.dates|length >= 2 %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script>
+(function () {
+  const S = {{ series|tojson }}, B = {{ bounds|tojson }};
+  const band = {
+    id: 'band',
+    beforeDatasetsDraw(chart) {
+      const b = B[chart.$param]; if (!b || b[0] == null) return;
+      const {ctx, chartArea: a, scales: {y}} = chart;
+      const top = y.getPixelForValue(b[1]), bot = y.getPixelForValue(b[0]);
+      ctx.save(); ctx.fillStyle = 'rgba(21,128,61,0.09)';
+      ctx.fillRect(a.left, Math.max(top, a.top), a.right - a.left, Math.min(bot, a.bottom) - Math.max(top, a.top));
+      ctx.restore();
+    }
+  };
+  Chart.defaults.font.family = '"Plex Arabic", system-ui, sans-serif';
+  const chart = new Chart(document.getElementById('trend'), {
+    type: 'line',
+    data: { labels: S.dates, datasets: [{ data: [], borderColor: '#1e3a5f', backgroundColor: '#1e3a5f',
+            borderWidth: 2, pointRadius: 5, pointHoverRadius: 7, tension: 0.25 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false },
+               tooltip: { rtl: true } },
+               scales: { x: { reverse: false, grid: { display: false } },
+                         y: { grace: '10%', grid: { color: '#eef1f5' } } } },
+    plugins: [band]
+  });
+  function show(p) {
+    chart.$param = p;
+    const b = B[p] || [null, null], vals = S.values[p];
+    chart.data.datasets[0].data = vals;
+    chart.data.datasets[0].pointBackgroundColor = vals.map(v =>
+      b[0] != null && v < b[0] ? '#b45309' : (b[1] != null && v > b[1] ? '#b91c1c' : '#15803d'));
+    const all = vals.concat(b.filter(x => x != null));
+    chart.options.scales.y.suggestedMin = Math.min(...all);
+    chart.options.scales.y.suggestedMax = Math.max(...all);
+    chart.update();
+  }
+  const sel = document.getElementById('paramSel');
+  sel.addEventListener('change', () => show(sel.value));
+  show(sel.value);
+})();
+</script>
+{% endif %}

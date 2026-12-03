@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}المستخدمون{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>المستخدمون</h1></div>
+  <div class="btn-group">
+    {% for r, l in [(None,'الكل'),('patient','المرضى'),('doctor','الأطباء'),('admin','المدراء')] %}
+      <a href="{{ url_for('admin.users', role=r) }}" class="btn btn-sm {{ 'btn-primary' if role == r else 'btn-light border' }}">{{ l }}</a>
+    {% endfor %}
+  </div></div>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>الاسم</th><th>البريد</th><th>النوع</th><th>التسجيل</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+  <tbody>{% for u in users %}
+  <tr><td class="fw-bold">{{ u.name }}</td><td class="ltr small">{{ u.email }}</td>
+    <td>{{ u.role_ar }}{% if u.role=='doctor' %}<br><small class="muted ltr">{{ u.doctor.license_no }}</small>{% endif %}</td>
+    <td class="num small">{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+    <td>{% if not u.is_active %}<span class="badge-status st-high">موقوف</span>
+        {% elif u.role=='doctor' and not u.doctor.is_verified %}<span class="badge-status st-low">غير موثّق</span>
+        {% else %}<span class="badge-status st-normal">نشط</span>{% endif %}</td>
+    <td class="text-nowrap">
+      {% if u.role == 'doctor' %}
+      <form method="post" action="{{ url_for('admin.verify_doctor', uid=u.id) }}" class="d-inline">{{ csrf() }}
+        <button class="btn btn-sm {{ 'btn-light border' if u.doctor.is_verified else 'btn-primary' }}">{{ 'إلغاء التوثيق' if u.doctor.is_verified else 'توثيق' }}</button></form>
+      {% endif %}
+      {% if u.id != current_user.id %}
+      <form method="post" action="{{ url_for('admin.toggle_user', uid=u.id) }}" class="d-inline">{{ csrf() }}
+        <button class="btn btn-sm btn-light border">{{ 'إيقاف' if u.is_active else 'تفعيل' }}</button></form>
+      {% endif %}
+    </td></tr>
+  {% endfor %}</tbody></table></div></div>
+{% endblock %}

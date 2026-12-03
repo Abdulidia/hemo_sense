@@ -1,0 +1,37 @@
+|--- MCV <= 100.15
+|   |--- MCV <= 79.95
+|   |   |--- MCHC <= 31.90
+|   |   |   |--- HGB <= 12.95
+|   |   |   |   |--- class: Iron deficiency anemia
+|   |   |   |--- HGB >  12.95
+|   |   |   |   |--- class: Healthy
+|   |   |--- MCHC >  31.90
+|   |   |   |--- HCT <= 39.60
+|   |   |   |   |--- MCH <= 30.45
+|   |   |   |   |   |--- class: Other microcytic anemia
+|   |   |   |   |--- MCH >  30.45
+|   |   |   |   |   |--- class: Healthy
+|   |   |   |--- HCT >  39.60
+|   |   |   |   |--- class: Healthy
+|   |--- MCV >  79.95
+|   |   |--- HGB <= 12.95
+|   |   |   |--- MCHC <= 31.95
+|   |   |   |   |--- class: Normocytic hypochromic anemia
+|   |   |   |--- MCHC >  31.95
+|   |   |   |   |--- MCH <= 26.90
+|   |   |   |   |   |--- class: Normocytic hypochromic anemia
+|   |   |   |   |--- MCH >  26.90
+|   |   |   |   |   |--- MCH <= 27.05
+|   |   |   |   |   |   |--- class: Normocytic normochromic anemia
+|   |   |   |   |   |--- MCH >  27.05
+|   |   |   |   |   |   |--- class: Normocytic normochromic anemia
+|   |   |--- HGB >  12.95
+|   |   |   |--- PLT <= 128.00
+|   |   |   |   |--- class: Normocytic normochromic anemia
+|   |   |   |--- PLT >  128.00
+|   |   |   |   |--- class: Healthy
+|--- MCV >  100.15
+|   |--- HGB <= 12.70
+|   |   |--- class: Macrocytic anemia
+|   |--- HGB >  12.70
+|   |   |--- class: Healthy

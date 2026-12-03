@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import label_pill %}
+{% block title %}مقارنة التحاليل{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>مقارنة تحليلين</h1>
+  <p>{% if current_user.id != patient.id %}{{ patient.name }} · {% endif %}اختر تحليلين لرؤية التغيّر في كل قيمة.</p></div></div>
+
+<form class="card mb-4" method="get"><div class="card-body row g-3 align-items-end">
+  {% if current_user.id != patient.id %}<input type="hidden" name="patient" value="{{ patient.id }}">{% endif %}
+  <div class="col-md-5"><label class="form-label">التحليل الأقدم</label>
+    <select name="a" class="form-select">{% for t in tests %}<option value="{{ t.id }}" {{ 'selected' if a and t.id==a.id }}>{{ t.test_date }} — {{ class_ar(t.final_label) }}</option>{% endfor %}</select></div>
+  <div class="col-md-5"><label class="form-label">التحليل الأحدث</label>
+    <select name="b" class="form-select">{% for t in tests %}<option value="{{ t.id }}" {{ 'selected' if b and t.id==b.id }}>{{ t.test_date }} — {{ class_ar(t.final_label) }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">قارن</button></div>
+</div></form>
+
+{% if not rows %}
+<div class="card"><div class="card-body muted">تحتاج تحليلين مختلفين على الأقل للمقارنة.</div></div>
+{% else %}
+<div class="row g-4 mb-4">
+  <div class="col-md-6"><div class="card h-100"><div class="card-body"><div class="stat-label">الأقدم · <span class="num">{{ a.test_date }}</span></div><div class="mt-2">{{ label_pill(a.final_label) }}</div></div></div></div>
+  <div class="col-md-6"><div class="card h-100"><div class="card-body"><div class="stat-label">الأحدث · <span class="num">{{ b.test_date }}</span></div><div class="mt-2">{{ label_pill(b.final_label) }}</div></div></div></div>
+</div>
+{% set better = rows|selectattr('better', 'equalto', true)|list|length %}
+{% set worse = rows|selectattr('better', 'equalto', false)|list|length %}
+<p><span class="badge-status trend-improved">{{ better }} قيمة اقتربت من الطبيعي</span>
+   <span class="badge-status trend-worse ms-1">{{ worse }} قيمة ابتعدت عنه</span></p>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>المؤشر</th><th>{{ a.test_date }}</th><th>{{ b.test_date }}</th><th>التغيّر</th><th>النسبة</th><th>الاتجاه</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr><td><b class="ltr">{{ r.param }}</b> <span class="small muted">{{ r.label }}</span></td>
+    <td class="num">{{ r.a }}</td><td class="num fw-bold">{{ r.b }}</td>
+    <td class="num">{{ '%+.2f'|format(r.diff) }}</td><td class="num">{{ '%+.1f'|format(r.pct) }}%</td>
+    <td>{% if r.better %}<span class="badge-status trend-improved">تحسّن</span>{% elif r.better == false %}<span class="badge-status trend-worse">تراجع</span>{% else %}<span class="small muted">—</span>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody></table></div></div>
+<p class="small muted mt-2">«تحسّن» يعني أن القيمة اقتربت من المدى الطبيعي أو دخلته.</p>
+{% endif %}
+{% endblock %}

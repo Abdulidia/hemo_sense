@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import label_pill %}
+{% block title %}سجل التحاليل{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>سجل التحاليل</h1><p>{{ tests|length }} تحليل، الأحدث أولاً.</p></div>
+  <div class="d-flex gap-2"><a href="{{ url_for('patient.compare_view') }}" class="btn btn-light border"><i class="bi bi-arrow-left-right"></i> مقارنة</a>
+  <a href="{{ url_for('patient.new_test') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> تحليل جديد</a></div>
+</div>
+{% if tests %}
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>التاريخ</th><th>المختبر</th><th>HGB</th><th>MCV</th><th>التصنيف</th><th>الطبيب</th><th></th></tr></thead>
+  <tbody>
+  {% for t in tests %}
+  <tr>
+    <td class="num">{{ t.test_date }}</td><td>{{ t.lab_name or '—' }}</td>
+    <td class="num">{{ t.HGB }}</td><td class="num">{{ t.MCV }}</td>
+    <td>{{ label_pill(t.final_label) }}</td>
+    <td>{% if t.review %}<i class="bi bi-patch-check-fill text-success"></i> معتمد{% else %}<span class="muted small">بانتظار المراجعة</span>{% endif %}</td>
+    <td class="text-nowrap"><a href="{{ url_for('patient.test_detail', test_id=t.id) }}" class="btn btn-sm btn-light border">عرض</a>
+      <a href="{{ url_for('patient.report', test_id=t.id) }}" class="btn btn-sm btn-light border" title="PDF"><i class="bi bi-file-earmark-pdf"></i></a></td>
+  </tr>
+  {% endfor %}
+  </tbody></table></div></div>
+{% else %}
+<div class="card"><div class="card-body text-center py-5 muted">لا توجد تحاليل بعد.</div></div>
+{% endif %}
+{% endblock %}

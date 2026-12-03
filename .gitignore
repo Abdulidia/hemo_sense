@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+instance/
+# trained model is committed on purpose (see CLAUDE.md)
+
+.venv/
+.pytest_cache/

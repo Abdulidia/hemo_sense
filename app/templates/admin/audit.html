@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}سجل الاطلاع{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>سجل الاطلاع</h1><p>آخر 200 عملية اطلاع أو مراجعة قام بها الأطباء على بيانات المرضى.</p></div></div>
+<div class="card"><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th>الوقت</th><th>المستخدم</th><th>العملية</th><th>الهدف</th></tr></thead>
+  {% for l in logs %}<tr><td class="num small">{{ l.at.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ names.get(l.user_id, '—') }}</td>
+    <td>{{ {'view_test':'عرض تحليل','view_record':'عرض ملف مريض','review':'مراجعة تحليل'}.get(l.action, l.action) }}</td><td class="ltr small">{{ l.target }}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">لا توجد عمليات بعد.</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

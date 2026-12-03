@@ -1,0 +1,27 @@
+{% macro status_badge(s) -%}
+<span class="badge-status st-{{ s }}">{{ {'low':'منخفض','high':'مرتفع','normal':'طبيعي'}[s] }}</span>
+{%- endmacro %}
+
+{% macro trend_badge(p) -%}
+{% if p %}<span class="badge-status trend-{{ p.state }}"><i class="bi {{ {'improved':'bi-arrow-up-right','worse':'bi-arrow-down-right','stable':'bi-dash'}[p.state] }}"></i> {{ p.text }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro label_pill(label) -%}
+{% if label %}<span class="badge-status {{ 'st-normal' if label == 'Healthy' else 'st-high' }}">{{ class_ar(label) }}</span>{% else %}—{% endif %}
+{%- endmacro %}
+
+{% macro range_track(r) -%}
+{# visual position of the value against its normal range #}
+{% if r.low is not none and r.high is not none %}
+  {% set span = (r.high - r.low) %}
+  {% set lo = r.low - span * 0.6 %}{% set hi = r.high + span * 0.6 %}
+  {% set pos = ((r.value - lo) / (hi - lo) * 100) %}
+  {% set pos = [[pos, 2]|max, 98]|min %}
+  <div class="range-track" title="{{ r.low }} – {{ r.high }}">
+    <span class="ok" style="left: {{ (0.6 / 2.2 * 100)|round(1) }}%; width: {{ (1 / 2.2 * 100)|round(1) }}%"></span>
+    <span class="dot" style="left: {{ pos|round(1) }}%; background: {{ {'low':'#b45309','high':'#b91c1c','normal':'#15803d'}[r.status] }}"></span>
+  </div>
+{% endif %}
+{%- endmacro %}
+
+{% macro csrf() -%}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{%- endmacro %}

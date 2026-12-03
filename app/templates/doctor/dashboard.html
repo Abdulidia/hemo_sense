@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import label_pill %}
+{% block title %}لوحة الطبيب{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>أهلاً، {{ current_user.name }}</h1><p>التحاليل التي تنتظر مراجعتك.</p></div></div>
+{% if not verified %}
+<div class="alert alert-warning">حسابك بانتظار توثيق المدير. لن يتمكن المرضى من الارتباط بك قبل التوثيق.</div>
+{% endif %}
+<div class="row g-4 mb-4">
+  <div class="col-sm-4"><div class="card"><div class="card-body"><div class="stat-label">مرضاي</div><div class="stat num">{{ n_patients }}</div></div></div></div>
+  <div class="col-sm-4"><div class="card"><div class="card-body"><div class="stat-label">بانتظار المراجعة</div><div class="stat num text-danger">{{ pending|length }}</div></div></div></div>
+  <div class="col-sm-4"><div class="card"><div class="card-body"><div class="stat-label">كود الدعوة</div><div class="stat ltr">{{ current_user.doctor.invite_code }}</div><div class="small muted">أعطه لمرضاك ليرتبطوا بك.</div></div></div></div>
+</div>
+<div class="card"><div class="card-header">بانتظار المراجعة</div>
+{% if pending %}
+<div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>المريض</th><th>التاريخ</th><th>HGB</th><th>تصنيف النموذج</th><th>الثقة</th><th></th></tr></thead>
+  <tbody>{% for t in pending %}
+  <tr><td>{{ t.patient.name }}</td><td class="num">{{ t.test_date }}</td><td class="num">{{ t.HGB }}</td>
+    <td>{{ label_pill(t.classification.predicted) }}</td>
+    <td class="num">{{ ((t.classification.confidence or 0)*100)|round|int ~ '%' if t.classification.confidence is not none else 'قواعد' }}</td>
+    <td><a class="btn btn-sm btn-primary" href="{{ url_for('patient.test_detail', test_id=t.id) }}">مراجعة</a></td></tr>
+  {% endfor %}</tbody></table></div>
+{% else %}<div class="card-body muted">لا توجد تحاليل بانتظار المراجعة.</div>{% endif %}
+</div>
+{% endblock %}

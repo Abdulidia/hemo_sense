@@ -1,0 +1,418 @@
+{
+  "version": "v20261203-132145",
+  "trained_at": "2026-12-03T13:21:45",
+  "algorithm": "Decision Tree",
+  "csv": "anemia.csv",
+  "labels": [
+    "Healthy",
+    "Iron deficiency anemia",
+    "Other microcytic anemia",
+    "Normocytic hypochromic anemia",
+    "Normocytic normochromic anemia",
+    "Macrocytic anemia"
+  ],
+  "cleaning": {
+    "rows_raw": 1212,
+    "class_counts_raw": {
+      "Healthy": 321,
+      "Normocytic hypochromic anemia": 264,
+      "Normocytic normochromic anemia": 252,
+      "Iron deficiency anemia": 181,
+      "Thrombocytopenia": 70,
+      "Other microcytic anemia": 53,
+      "Leukemia": 44,
+      "Macrocytic anemia": 16,
+      "Leukemia with thrombocytopenia": 11
+    },
+    "imputed_values": {
+      "LYMp": {
+        "value": 25.845,
+        "rows": 747,
+        "share": 0.6163366336633663
+      },
+      "NEUTp": {
+        "value": 77.511,
+        "rows": 747,
+        "share": 0.6163366336633663
+      },
+      "LYMn": {
+        "value": 1.88076,
+        "rows": 747,
+        "share": 0.6163366336633663
+      },
+      "NEUTn": {
+        "value": 5.14094,
+        "rows": 747,
+        "share": 0.6163366336633663
+      },
+      "HCT": {
+        "value": 46.1526,
+        "rows": 747,
+        "share": 0.6163366336633663
+      },
+      "PDW": {
+        "value": 14.31251157,
+        "rows": 393,
+        "share": 0.32425742574257427
+      },
+      "PCT": {
+        "value": 0.26028,
+        "rows": 747,
+        "share": 0.6163366336633663
+      }
+    },
+    "hct_recomputed": 747,
+    "excluded_features": [
+      "LYMp",
+      "NEUTp",
+      "LYMn",
+      "NEUTn",
+      "PDW",
+      "PCT"
+    ],
+    "model_features": [
+      "WBC",
+      "RBC",
+      "HGB",
+      "HCT",
+      "MCV",
+      "MCH",
+      "MCHC",
+      "PLT"
+    ],
+    "dropped_missing": 0,
+    "dropped_duplicates": 324,
+    "dropped_excluded_classes": 123,
+    "unknown_labels": [],
+    "dropped_implausible": 4,
+    "inconsistent_examples": [
+      {
+        "WBC": 10.0,
+        "LYMp": 42.4,
+        "NEUTp": 52.3,
+        "LYMn": 4.2,
+        "NEUTn": 5.3,
+        "RBC": 2.84,
+        "HGB": 7.3,
+        "HCT": 25.0,
+        "MCV": 88.2,
+        "MCH": 25.7,
+        "MCHC": 20.2,
+        "PLT": 180.0,
+        "PDW": 12.5,
+        "PCT": 0.16,
+        "Diagnosis": "Normocytic hypochromic anemia"
+      },
+      {
+        "WBC": 6.0,
+        "LYMp": 30.2,
+        "NEUTp": 63.5,
+        "LYMn": 1.8,
+        "NEUTn": 3.8,
+        "RBC": 4.22,
+        "HGB": 3.8,
+        "HCT": 32.8,
+        "MCV": 77.9,
+        "MCH": 23.2,
+        "MCHC": 29.8,
+        "PLT": 143.0,
+        "PDW": 11.3,
+        "PCT": 0.12,
+        "Diagnosis": "Iron deficiency anemia"
+      },
+      {
+        "WBC": 11.8,
+        "LYMp": 10.7,
+        "NEUTp": 80.0,
+        "LYMn": 1.3,
+        "NEUTn": 9.4,
+        "RBC": 4.58,
+        "HGB": 1.2,
+        "HCT": 35.1,
+        "MCV": 76.8,
+        "MCH": 24.4,
+        "MCHC": 31.9,
+        "PLT": 141.0,
+        "PDW": 15.9,
+        "PCT": 0.14,
+        "Diagnosis": "Iron deficiency anemia"
+      },
+      {
+        "WBC": 9.0,
+        "LYMp": 18.6,
+        "NEUTp": 74.3,
+        "LYMn": 1.7,
+        "NEUTn": 6.7,
+        "RBC": 4.73,
+        "HGB": 13.1,
+        "HCT": 30.2,
+        "MCV": 63.9,
+        "MCH": 17.1,
+        "MCHC": 26.8,
+        "PLT": 260.0,
+        "PDW": 12.5,
+        "PCT": 0.22,
+        "Diagnosis": "Iron deficiency anemia"
+      },
+      {
+        "WBC": 5.0,
+        "LYMp": 44.6,
+        "NEUTp": 45.6,
+        "LYMn": 2.2,
+        "NEUTn": 2.3,
+        "RBC": 4.0,
+        "HGB": 9.0,
+        "HCT": 17.0,
+        "MCV": 74.3,
+        "MCH": 17.2,
+        "MCHC": 22.9,
+        "PLT": 295.0,
+        "PDW": 16.1,
+        "PCT": 0.3,
+        "Diagnosis": "Iron deficiency anemia"
+      },
+      {
+        "WBC": 2.7,
+        "LYMp": 43.4,
+        "NEUTp": 49.5,
+        "LYMn": 1.2,
+        "NEUTn": 1.3,
+        "RBC": 4.77,
+        "HGB": 13.1,
+        "HCT": 41.2,
+        "MCV": 74.1,
+        "MCH": 27.4,
+        "MCHC": 31.7,
+        "PLT": 169.0,
+        "PDW": 14.3,
+        "PCT": 0.17,
+        "Diagnosis": "Healthy"
+      },
+      {
+        "WBC": 6.2,
+        "LYMp": 35.3,
+        "NEUTp": 57.6,
+        "LYMn": 2.2,
+        "NEUTn": 3.6,
+        "RBC": 4.82,
+        "HGB": 11.6,
+        "HCT": 36.9,
+        "MCV": 76.7,
+        "MCH": 27.5,
+        "MCHC": 31.4,
+        "PLT": 177.0,
+        "PDW": 13.6,
+        "PCT": 0.17,
+        "Diagnosis": "Other microcytic anemia"
+      },
+      {
+        "WBC": 4.5,
+        "LYMp": 40.5,
+        "NEUTp": 71.5,
+        "LYMn": 1.9,
+        "NEUTn": 6.3,
+        "RBC": 4.56,
+        "HGB": 10.9,
+        "HCT": 31.3,
+        "MCV": 68.7,
+        "MCH": 19.5,
+        "MCHC": 28.4,
+        "PLT": 77.0,
+        "PDW": 11.0,
+        "PCT": 0.07,
+        "Diagnosis": "Iron deficiency anemia"
+      },
+      {
+        "WBC": 13.7,
+        "LYMp": 30.7,
+        "NEUTp": 61.8,
+        "LYMn": 4.2,
+        "NEUTn": 8.5,
+        "RBC": 4.92,
+        "HGB": 14.5,
+        "HCT": 35.7,
+        "MCV": 72.6,
+        "MCH": 23.3,
+        "MCHC": 32.2,
+        "PLT": 127.0,
+        "PDW": 10.2,
+        "PCT": 0.22,
+        "Diagnosis": "Other microcytic anemia"
+      },
+      {
+        "WBC": 2.8,
+        "LYMp": 19.0,
+        "NEUTp": 69.6,
+        "LYMn": 1.2,
+        "NEUTn": 4.6,
+        "RBC": 2.37,
+        "HGB": 5.9,
+        "HCT": 30.5,
+        "MCV": 70.2,
+        "MCH": 20.0,
+        "MCHC": 28.5,
+        "PLT": 169.0,
+        "PDW": 13.3,
+        "PCT": 0.22,
+        "Diagnosis": "Iron deficiency anemia"
+      }
+    ],
+    "dropped_inconsistent": 58,
+    "rows_clean": 703,
+    "class_counts_clean": {
+      "Normocytic hypochromic anemia": 242,
+      "Iron deficiency anemia": 174,
+      "Healthy": 133,
+      "Normocytic normochromic anemia": 116,
+      "Other microcytic anemia": 22,
+      "Macrocytic anemia": 16
+    }
+  },
+  "cv": {
+    "Decision Tree": {
+      "mean": 0.9844629014396457,
+      "std": 0.020295217925935798
+    },
+    "Random Forest": {
+      "mean": 0.9663314320437347,
+      "std": 0.027979394997142915
+    },
+    "Gradient Boosting": {
+      "mean": 0.9164193822908633,
+      "std": 0.044285053952972
+    },
+    "Logistic Regression": {
+      "mean": 0.8284592740000353,
+      "std": 0.0587605206420563
+    }
+  },
+  "accuracy": 0.9787234042553191,
+  "macro_f1": 0.9395863395863394,
+  "report": {
+    "Healthy": {
+      "precision": 0.9285714285714286,
+      "recall": 0.9629629629629629,
+      "f1-score": 0.9454545454545454,
+      "support": 27.0
+    },
+    "Iron deficiency anemia": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 35.0
+    },
+    "Other microcytic anemia": {
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1-score": 0.8571428571428571,
+      "support": 4.0
+    },
+    "Normocytic hypochromic anemia": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 49.0
+    },
+    "Normocytic normochromic anemia": {
+      "precision": 1.0,
+      "recall": 0.9565217391304348,
+      "f1-score": 0.9777777777777777,
+      "support": 23.0
+    },
+    "Macrocytic anemia": {
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1-score": 0.8571428571428571,
+      "support": 3.0
+    },
+    "accuracy": 0.9787234042553191,
+    "macro avg": {
+      "precision": 0.9464285714285715,
+      "recall": 0.9449141170155663,
+      "f1-score": 0.9395863395863394,
+      "support": 141.0
+    },
+    "weighted avg": {
+      "precision": 0.9810030395136777,
+      "recall": 0.9787234042553191,
+      "f1-score": 0.9788380256465364,
+      "support": 141.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      26,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      35,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      3,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      49,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      22,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      3
+    ]
+  ],
+  "feature_importance": {
+    "WBC": 0.0,
+    "RBC": 0.09594479286610688,
+    "HGB": 0.2329817571686666,
+    "HCT": 0.021995898838003992,
+    "MCV": 0.47906036975666916,
+    "MCH": 0.09081461517536064,
+    "MCHC": 0.2978641778943806,
+    "PLT": 0.0
+  },
+  "model_features": [
+    "WBC",
+    "RBC",
+    "HGB",
+    "HCT",
+    "MCV",
+    "MCH",
+    "MCHC",
+    "PLT"
+  ],
+  "n_train": 562,
+  "n_test": 141,
+  "figures": [
+    "confusion_matrix.png",
+    "class_distribution.png"
+  ]
+}

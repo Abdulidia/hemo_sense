@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}الرئيسية{% endblock %}
+{% block main_class %}{% endblock %}
+{% block flash_wrap %}container pt-3{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container py-5">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="badge-status st-high mb-3 d-inline-block">مشروع تخرج · تعلّم آلي</span>
+        <h1 class="mb-3">افهم نتيجة تحليل الدم، وتابع تحسّنك مع طبيبك</h1>
+        <p class="lead mb-4">ارفع تقرير CBC أو أدخل قيمه، ويصنّف Hemo Sense النتيجة إلى واحدة من ست فئات: حالة سليمة أو أحد خمسة أنواع من فقر الدم، مع شرح القيم التي بُني عليها القرار.</p>
+        <div class="d-flex gap-2 flex-wrap">
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">ابدأ الآن</a>
+          <a href="{{ url_for('about') }}" class="btn btn-light border btn-lg">كيف يعمل التصنيف؟</a>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="result-hero">
+          <div class="small muted mb-1">مثال على صفحة النتيجة</div>
+          <div class="result-label mb-1">فقر الدم بنقص الحديد</div>
+          <div class="result-en mb-3">Iron deficiency anemia</div>
+          <div class="prob-row top"><span>نقص الحديد</span><div class="conf-bar"><span style="width:91%"></span></div><span class="num">91%</span></div>
+          <div class="prob-row"><span>صغير الكريات (أخرى)</span><div class="conf-bar"><span style="width:6%"></span></div><span class="num">6%</span></div>
+          <div class="prob-row"><span>سوي الكريات ناقص الصباغ</span><div class="conf-bar"><span style="width:3%"></span></div><span class="num">3%</span></div>
+          <hr>
+          <div class="small"><b>أهم القيم المؤثرة:</b> MCV منخفض، MCH منخفض، HGB منخفض</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="container py-5">
+  <div class="row g-4">
+    {% for icon, title, text in [
+      ('bi-upload', 'إدخال سهل', 'ارفع ملف PDF أو صورة التقرير لاستخراج القيم، أو أدخل القيم الـ14 يدوياً.'),
+      ('bi-cpu', 'تصنيف بالتعلّم الآلي', 'نموذج مدرَّب على بيانات CBC مصنّفة، يعطي نسبة احتمال لكل فئة.'),
+      ('bi-graph-up', 'متابعة التحسّن', 'سجل كامل لتحاليلك، ومقارنة بين أي تحليلين، ورسوم بيانية لكل قيمة.'),
+      ('bi-chat-dots', 'تواصل مع طبيبك', 'طبيبك يراجع النتيجة ويعتمدها، وتتبادلان الرسائل حول كل تحليل.')] %}
+    <div class="col-md-6 col-lg-3">
+      <div class="card h-100"><div class="card-body">
+        <div class="feature-icon mb-3"><i class="bi {{ icon }}"></i></div>
+        <h5>{{ title }}</h5><p class="muted mb-0">{{ text }}</p>
+      </div></div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
