@@ -1,9 +1,9 @@
 {% macro status_badge(s) -%}
-<span class="badge-status st-{{ s }}">{{ {'low':'منخفض','high':'مرتفع','normal':'طبيعي'}[s] }}</span>
+<span class="badge-status st-{{ s }}">{{ _({'low':'منخفض','high':'مرتفع','normal':'طبيعي'}[s]) }}</span>
 {%- endmacro %}
 
 {% macro trend_badge(p) -%}
-{% if p %}<span class="badge-status trend-{{ p.state }}"><i class="bi {{ {'improved':'bi-arrow-up-right','worse':'bi-arrow-down-right','stable':'bi-dash'}[p.state] }}"></i> {{ p.text }}</span>{% endif %}
+{% if p %}<span class="badge-status trend-{{ p.state }}"><i class="bi {{ {'improved':'bi-arrow-up-right','worse':'bi-arrow-down-right','stable':'bi-dash'}[p.state] }}"></i> {{ _(p.text) }}</span>{% endif %}
 {%- endmacro %}
 
 {% macro label_pill(label) -%}

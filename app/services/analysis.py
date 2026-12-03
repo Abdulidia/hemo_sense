@@ -7,6 +7,7 @@ from datetime import date
 from ml.common import (CLASS_INFO, FEATURES, LABELS_AR, OPTIONAL, UNITS, consistency_issues,
                        out_of_plausible)
 
+from ..i18n import _
 from ..models import AuditLog, CBCTest, Classification, PatientDoctor, ReferenceRange, User, db
 from .classifier import predict
 
@@ -73,9 +74,10 @@ def create_test(patient: User, values: dict, test_date: date, lab_name: str,
 
 
 def class_ar(label: str | None) -> str:
+    """Display name of a class in the visitor's language (Arabic by default)."""
     if not label:
         return "—"
-    return CLASS_INFO.get(label, {}).get("ar", label)
+    return _(CLASS_INFO.get(label, {}).get("ar", label))
 
 
 def compare(a: CBCTest, b: CBCTest, sex: str | None) -> list[dict]:

@@ -1,37 +1,37 @@
 {% extends "base.html" %}
 {% from "_macros.html" import csrf %}
-{% block title %}الملف الشخصي{% endblock %}
+{% block title %}{{ _('الملف الشخصي') }}{% endblock %}
 {% block content %}
 {% set u = current_user %}
-<div class="page-head"><div><h1>الملف الشخصي</h1></div></div>
+<div class="page-head"><div><h1>{{ _('الملف الشخصي') }}</h1></div></div>
 <form method="post" class="row g-4">{{ csrf() }}
-  <div class="col-lg-7"><div class="card"><div class="card-header">البيانات</div><div class="card-body row g-3">
-    <div class="col-md-6"><label class="form-label">الاسم</label><input name="name" class="form-control" value="{{ u.name }}"></div>
-    <div class="col-md-6"><label class="form-label">البريد</label><input class="form-control" dir="ltr" value="{{ u.email }}" disabled></div>
-    <div class="col-md-6"><label class="form-label">الجوال</label><input name="phone" dir="ltr" class="form-control" value="{{ u.phone or '' }}"></div>
+  <div class="col-lg-7"><div class="card"><div class="card-header">{{ _('البيانات') }}</div><div class="card-body row g-3">
+    <div class="col-md-6"><label class="form-label">{{ _('الاسم') }}</label><input name="name" class="form-control" value="{{ u.name }}"></div>
+    <div class="col-md-6"><label class="form-label">{{ _('البريد') }}</label><input class="form-control" dir="ltr" value="{{ u.email }}" disabled></div>
+    <div class="col-md-6"><label class="form-label">{{ _('الجوال') }}</label><input name="phone" dir="ltr" class="form-control" value="{{ u.phone or '' }}"></div>
     {% if u.role == 'patient' %}
-    <div class="col-md-6"><label class="form-label">الجنس</label><select name="gender" class="form-select">
-      <option value="">—</option><option value="F" {{ 'selected' if u.patient.gender=='F' }}>أنثى</option><option value="M" {{ 'selected' if u.patient.gender=='M' }}>ذكر</option></select></div>
-    <div class="col-md-6"><label class="form-label">تاريخ الميلاد</label><input type="date" name="birth_date" class="form-control" value="{{ u.patient.birth_date or '' }}"></div>
-    <div class="col-12"><label class="form-label">أمراض مزمنة أو أدوية (اختياري)</label><textarea name="chronic_conditions" rows="2" class="form-control">{{ u.patient.chronic_conditions or '' }}</textarea></div>
+    <div class="col-md-6"><label class="form-label">{{ _('الجنس') }}</label><select name="gender" class="form-select">
+      <option value="">—</option><option value="F" {{ 'selected' if u.patient.gender=='F' }}>{{ _('أنثى') }}</option><option value="M" {{ 'selected' if u.patient.gender=='M' }}>{{ _('ذكر') }}</option></select></div>
+    <div class="col-md-6"><label class="form-label">{{ _('تاريخ الميلاد') }}</label><input type="date" name="birth_date" class="form-control" value="{{ u.patient.birth_date or '' }}"></div>
+    <div class="col-12"><label class="form-label">{{ _('أمراض مزمنة أو أدوية (اختياري)') }}</label><textarea name="chronic_conditions" rows="2" class="form-control">{{ u.patient.chronic_conditions or '' }}</textarea></div>
     {% elif u.role == 'doctor' %}
-    <div class="col-md-6"><label class="form-label">التخصص</label><input name="specialty" class="form-control" value="{{ u.doctor.specialty or '' }}"></div>
-    <div class="col-md-6"><label class="form-label">رقم الترخيص</label><input class="form-control" dir="ltr" value="{{ u.doctor.license_no or '' }}" disabled></div>
+    <div class="col-md-6"><label class="form-label">{{ _('التخصص') }}</label><input name="specialty" class="form-control" value="{{ u.doctor.specialty or '' }}"></div>
+    <div class="col-md-6"><label class="form-label">{{ _('رقم الترخيص') }}</label><input class="form-control" dir="ltr" value="{{ u.doctor.license_no or '' }}" disabled></div>
     {% endif %}
   </div></div></div>
   <div class="col-lg-5">
     {% if u.role == 'doctor' %}
     <div class="card mb-4"><div class="card-body">
-      <div class="stat-label">كود الدعوة لمرضاك</div>
+      <div class="stat-label">{{ _('كود الدعوة لمرضاك') }}</div>
       <div class="stat ltr">{{ u.doctor.invite_code }}</div>
-      <div class="small muted mt-1">{{ 'حسابك موثّق.' if u.doctor.is_verified else 'بانتظار توثيق المدير؛ لن يعمل الكود قبل ذلك.' }}</div>
+      <div class="small muted mt-1">{{ _('حسابك موثّق.') if u.doctor.is_verified else _('بانتظار توثيق المدير؛ لن يعمل الكود قبل ذلك.') }}</div>
     </div></div>
     {% endif %}
-    <div class="card"><div class="card-header">تغيير كلمة المرور</div><div class="card-body row g-3">
-      <div class="col-12"><label class="form-label">كلمة المرور الحالية</label><input type="password" name="current_password" dir="ltr" class="form-control"></div>
-      <div class="col-12"><label class="form-label">كلمة المرور الجديدة</label><input type="password" name="new_password" dir="ltr" class="form-control" minlength="8"></div>
+    <div class="card"><div class="card-header">{{ _('تغيير كلمة المرور') }}</div><div class="card-body row g-3">
+      <div class="col-12"><label class="form-label">{{ _('كلمة المرور الحالية') }}</label><input type="password" name="current_password" dir="ltr" class="form-control"></div>
+      <div class="col-12"><label class="form-label">{{ _('كلمة المرور الجديدة') }}</label><input type="password" name="new_password" dir="ltr" class="form-control" minlength="8"></div>
     </div></div>
   </div>
-  <div class="col-12"><button class="btn btn-primary px-4">حفظ</button></div>
+  <div class="col-12"><button class="btn btn-primary px-4">{{ _('حفظ') }}</button></div>
 </form>
 {% endblock %}

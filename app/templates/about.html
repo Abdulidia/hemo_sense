@@ -1,32 +1,32 @@
 {% extends "base.html" %}
-{% block title %}عن فقر الدم{% endblock %}
+{% block title %}{{ _('عن فقر الدم') }}{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>كيف يصنّف Hemo Sense نتيجتك؟</h1>
-<p>يقرأ النموذج 14 قيمة من تحليل CBC ويضعها في واحدة من ست فئات.</p></div></div>
+<div class="page-head"><div><h1>{{ _('كيف يصنّف Hemo Sense نتيجتك؟') }}</h1>
+<p>{{ _('يقرأ النموذج 14 قيمة من تحليل CBC ويضعها في واحدة من ست فئات.') }}</p></div></div>
 <div class="row g-4">
   <div class="col-lg-7">
-    <div class="card"><div class="card-header">الفئات الست</div>
+    <div class="card"><div class="card-header">{{ _('الفئات الست') }}</div>
       <div class="list-group list-group-flush">
       {% for c in CLASSES %}
         <div class="list-group-item py-3">
-          <div class="fw-bold">{{ CLASS_INFO[c].ar }} <span class="result-en small ms-1">{{ c }}</span></div>
-          <div class="muted small">{{ CLASS_INFO[c].desc }}</div>
+          <div class="fw-bold">{{ class_ar(c) }}{% if lang == 'ar' %} <span class="result-en small ms-1">{{ c }}</span>{% endif %}</div>
+          <div class="muted small">{{ _(CLASS_INFO[c].desc) }}</div>
         </div>
       {% endfor %}
       </div>
     </div>
   </div>
   <div class="col-lg-5">
-    <div class="card mb-4"><div class="card-header">خطوات التصنيف</div><div class="card-body">
-      {% for t in ['تُدخل القيم الـ14 أو ترفع التقرير ونستخرجها لك.',
-                   'يتحقق النظام من القيم ومن تناسقها (MCHC = HGB ÷ HCT).',
-                   'يحسب النموذج احتمال كل فئة من الفئات الست.',
-                   'تظهر الفئة الأرجح مع القيم التي أثّرت فيها.',
-                   'يراجع طبيبك النتيجة ويعتمدها أو يصحّحها.'] %}
-        <div class="d-flex gap-3 mb-3"><span class="step-num flex-shrink-0">{{ loop.index }}</span><span>{{ t }}</span></div>
+    <div class="card mb-4"><div class="card-header">{{ _('خطوات التصنيف') }}</div><div class="card-body">
+      {% for step in ['تُدخل القيم الـ14 أو ترفع التقرير ونستخرجها لك.',
+                      'يتحقق النظام من القيم ومن تناسقها (MCHC = HGB ÷ HCT).',
+                      'يحسب النموذج احتمال كل فئة من الفئات الست.',
+                      'تظهر الفئة الأرجح مع القيم التي أثّرت فيها.',
+                      'يراجع طبيبك النتيجة ويعتمدها أو يصحّحها.'] %}
+        <div class="d-flex gap-3 mb-3"><span class="step-num flex-shrink-0">{{ loop.index }}</span><span>{{ _(step) }}</span></div>
       {% endfor %}
     </div></div>
-    <div class="disclaimer">النتيجة أداة مساعدة تعتمد على تحليل CBC فقط، وبعض الأنواع تحتاج فحوصات إضافية (مثل Ferritin أو B12) لتأكيدها. القرار النهائي للطبيب.</div>
+    <div class="disclaimer">{{ _('النتيجة أداة مساعدة تعتمد على تحليل CBC فقط، وبعض الأنواع تحتاج فحوصات إضافية (مثل Ferritin أو B12) لتأكيدها. القرار النهائي للطبيب.') }}</div>
   </div>
 </div>
 {% endblock %}

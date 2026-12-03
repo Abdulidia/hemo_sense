@@ -1,28 +1,28 @@
 {% extends "base.html" %}
-{% block title %}لوحة المدير{% endblock %}
+{% block title %}{{ _('لوحة المدير') }}{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>لوحة المدير</h1><p>إحصائيات عامة بدون بيانات تعريفية للمرضى.</p></div></div>
+<div class="page-head"><div><h1>{{ _('لوحة المدير') }}</h1><p>{{ _('إحصائيات عامة بدون بيانات تعريفية للمرضى.') }}</p></div></div>
 <div class="row g-4 mb-4">
   {% for label, val in [('المرضى', counts.get('patient',0)), ('الأطباء', counts.get('doctor',0)), ('التحاليل', n_tests), ('أطباء بانتظار التوثيق', pending_docs)] %}
-  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat-label">{{ label }}</div><div class="stat num">{{ val }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat-label">{{ _(label) }}</div><div class="stat num">{{ val }}</div></div></div></div>
   {% endfor %}
 </div>
 <div class="row g-4">
-  <div class="col-lg-7"><div class="card"><div class="card-header">توزيع التصنيفات</div><div class="card-body">
+  <div class="col-lg-7"><div class="card"><div class="card-header">{{ _('توزيع التصنيفات') }}</div><div class="card-body">
     {% set total = by_class.values()|sum %}
     {% for k in CLASSES %}{% set n = by_class.get(k, 0) %}
       <div class="prob-row"><span>{{ class_ar(k) }}</span><div class="conf-bar"><span style="width: {{ (n / total * 100) if total else 0 }}%"></span></div><span class="num">{{ n }}</span></div>
     {% endfor %}
   </div></div></div>
-  <div class="col-lg-5"><div class="card"><div class="card-header">النموذج الحالي</div><div class="card-body">
+  <div class="col-lg-5"><div class="card"><div class="card-header">{{ _('النموذج الحالي') }}</div><div class="card-body">
     {% if model %}
       <div class="fw-bold">{{ model.algorithm }}</div><div class="small muted ltr">{{ model.version }}</div>
       <div class="row mt-3"><div class="col"><div class="stat-label">Macro-F1</div><div class="stat num">{{ '%.3f'|format(model.macro_f1) }}</div></div>
       <div class="col"><div class="stat-label">Accuracy</div><div class="stat num">{{ '%.3f'|format(model.accuracy) }}</div></div></div>
     {% else %}
-      <p class="muted">لم يُدرَّب النموذج بعد؛ النظام يصنّف بالقواعد حالياً.</p>
+      <p class="muted">{{ _('لم يُدرَّب النموذج بعد؛ النظام يصنّف بالقواعد حالياً.') }}</p>
     {% endif %}
-    <a href="{{ url_for('admin.model') }}" class="btn btn-sm btn-outline-primary mt-3">إدارة النموذج</a>
+    <a href="{{ url_for('admin.model') }}" class="btn btn-sm btn-outline-primary mt-3">{{ _('إدارة النموذج') }}</a>
   </div></div></div>
 </div>
 {% endblock %}

@@ -1,26 +1,26 @@
 {% extends "base.html" %}
 {% from "_macros.html" import csrf %}
-{% block title %}إدارة النموذج{% endblock %}
+{% block title %}{{ _('إدارة النموذج') }}{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>إدارة نموذج التعلّم الآلي</h1><p>درّب النموذج على ملف CSV من مجموعة بيانات Anemia Types Classification.</p></div></div>
+<div class="page-head"><div><h1>{{ _('إدارة نموذج التعلّم الآلي') }}</h1><p>{{ _('درّب النموذج على ملف CSV من مجموعة بيانات Anemia Types Classification.') }}</p></div></div>
 <div class="row g-4 mb-4">
-  <div class="col-lg-5"><div class="card h-100"><div class="card-header">تدريب جديد</div><div class="card-body">
+  <div class="col-lg-5"><div class="card h-100"><div class="card-header">{{ _('تدريب جديد') }}</div><div class="card-body">
     <form method="post" enctype="multipart/form-data" id="trainForm">{{ csrf() }}
-      <label class="form-label">ملف CSV {% if has_csv %}<span class="small muted">(اختياري — يوجد ملف محفوظ)</span>{% endif %}</label>
+      <label class="form-label">{{ _('ملف CSV') }} {% if has_csv %}<span class="small muted">{{ _('(اختياري — يوجد ملف محفوظ)') }}</span>{% endif %}</label>
       <input type="file" name="csv" accept=".csv" class="form-control mb-3" {{ '' if has_csv else 'required' }}>
-      <button class="btn btn-primary w-100" id="trainBtn"><i class="bi bi-cpu"></i> {{ 'إعادة التدريب' if has_csv else 'رفع وتدريب' }}</button>
-      <p class="small muted mt-2 mb-0">يقارن 4 خوارزميات ويختار الأعلى في Macro-F1. يستغرق عادةً أقل من دقيقة.</p>
+      <button class="btn btn-primary w-100" id="trainBtn"><i class="bi bi-cpu"></i> {{ _('إعادة التدريب') if has_csv else _('رفع وتدريب') }}</button>
+      <p class="small muted mt-2 mb-0">{{ _('يقارن 4 خوارزميات ويختار الأعلى في Macro-F1. يستغرق عادةً أقل من دقيقة.') }}</p>
     </form>
   </div></div></div>
-  <div class="col-lg-7"><div class="card h-100"><div class="card-header">النموذج المستخدم الآن</div><div class="card-body">
+  <div class="col-lg-7"><div class="card h-100"><div class="card-header">{{ _('النموذج المستخدم الآن') }}</div><div class="card-body">
     {% if info %}
       <div class="row g-3">
-        <div class="col-sm-6"><div class="stat-label">الخوارزمية</div><div class="fw-bold fs-5">{{ info.algorithm }}</div><div class="small muted ltr">{{ info.version }}</div></div>
+        <div class="col-sm-6"><div class="stat-label">{{ _('الخوارزمية') }}</div><div class="fw-bold fs-5">{{ info.algorithm }}</div><div class="small muted ltr">{{ info.version }}</div></div>
         <div class="col-3"><div class="stat-label">Macro-F1</div><div class="stat num">{{ '%.3f'|format(info.macro_f1) }}</div></div>
         <div class="col-3"><div class="stat-label">Accuracy</div><div class="stat num">{{ '%.3f'|format(info.accuracy) }}</div></div>
       </div>
     {% else %}
-      <p class="mb-0">لا يوجد نموذج مدرَّب. حتى التدريب، يصنّف النظام بالقواعد الطبية (MCV وMCH وMCHC وHGB ومؤشر Mentzer).</p>
+      <p class="mb-0">{{ _('لا يوجد نموذج مدرَّب. حتى التدريب، يصنّف النظام بالقواعد الطبية (MCV وMCH وMCHC وHGB ومؤشر Mentzer).') }}</p>
     {% endif %}
   </div></div></div>
 </div>
@@ -28,39 +28,39 @@
 {% if metrics %}
 {% set cl = metrics.cleaning %}
 {% if cl.imputed_values %}
-<div class="card mb-4"><div class="card-header">قيم بديلة في البيانات (Imputed)</div><div class="card-body">
-  <p class="mb-2">وُجدت أعمدة فيها قيمة واحدة مكرّرة في نسبة كبيرة من الصفوف، وهي قيم مُعبّأة مكان بيانات مفقودة وليست قياسات حقيقية:</p>
+<div class="card mb-4"><div class="card-header">{{ _('قيم بديلة في البيانات (Imputed)') }}</div><div class="card-body">
+  <p class="mb-2">{{ _('وُجدت أعمدة فيها قيمة واحدة مكرّرة في نسبة كبيرة من الصفوف، وهي قيم مُعبّأة مكان بيانات مفقودة وليست قياسات حقيقية:') }}</p>
   <div class="d-flex flex-wrap gap-2 mb-3">{% for f, i in cl.imputed_values.items() %}<span class="badge-status st-low ltr">{{ f }} = {{ i.value }} · {{ '%.0f'|format(i.share*100) }}%</span>{% endfor %}</div>
-  <p class="mb-1">أُعيد حساب HCT من MCV × RBC ÷ 10 في <span class="num">{{ cl.hct_recomputed }}</span> صفاً.</p>
-  <p class="mb-0">القيم التي يستخدمها النموذج: <b class="ltr">{{ cl.model_features|join(', ') }}</b>{% if cl.excluded_features %} — واستُبعدت: <span class="ltr">{{ cl.excluded_features|join(', ') }}</span>{% endif %}.</p>
+  <p class="mb-1">{{ _('أُعيد حساب HCT من MCV × RBC ÷ 10 في {n} صفاً.', n=cl.hct_recomputed) }}</p>
+  <p class="mb-0">{{ _('القيم التي يستخدمها النموذج:') }} <b class="ltr">{{ cl.model_features|join(', ') }}</b>{% if cl.excluded_features %} — {{ _('واستُبعدت:') }} <span class="ltr">{{ cl.excluded_features|join(', ') }}</span>{% endif %}.</p>
 </div></div>
 {% endif %}
 <div class="row g-4 mb-4">
-  <div class="col-lg-6"><div class="card h-100"><div class="card-header">تنظيف البيانات</div><div class="table-responsive"><table class="table mb-0">
-    <tr><td>السجلات الأصلية</td><td class="num fw-bold">{{ cl.rows_raw }}</td></tr>
-    <tr><td>قيم مفقودة</td><td class="num">−{{ cl.dropped_missing }}</td></tr>
-    <tr><td>سجلات مكررة</td><td class="num">−{{ cl.dropped_duplicates }}</td></tr>
-    <tr><td>فئات خارج الست (اللوكيميا، نقص الصفائح…)</td><td class="num">−{{ cl.dropped_excluded_classes }}</td></tr>
-    <tr><td>قيم غير منطقية</td><td class="num">−{{ cl.dropped_implausible }}</td></tr>
-    <tr><td>قيم غير متناسقة (MCHC / MCH / MCV)</td><td class="num">−{{ cl.dropped_inconsistent }}</td></tr>
-    <tr class="table-light"><td class="fw-bold">بعد التنظيف</td><td class="num fw-bold">{{ cl.rows_clean }}</td></tr>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">{{ _('تنظيف البيانات') }}</div><div class="table-responsive"><table class="table mb-0">
+    <tr><td>{{ _('السجلات الأصلية') }}</td><td class="num fw-bold">{{ cl.rows_raw }}</td></tr>
+    <tr><td>{{ _('قيم مفقودة') }}</td><td class="num">−{{ cl.dropped_missing }}</td></tr>
+    <tr><td>{{ _('سجلات مكررة') }}</td><td class="num">−{{ cl.dropped_duplicates }}</td></tr>
+    <tr><td>{{ _('فئات خارج الست (اللوكيميا، نقص الصفائح…)') }}</td><td class="num">−{{ cl.dropped_excluded_classes }}</td></tr>
+    <tr><td>{{ _('قيم غير منطقية') }}</td><td class="num">−{{ cl.dropped_implausible }}</td></tr>
+    <tr><td>{{ _('قيم غير متناسقة (MCHC / MCH / MCV)') }}</td><td class="num">−{{ cl.dropped_inconsistent }}</td></tr>
+    <tr class="table-light"><td class="fw-bold">{{ _('بعد التنظيف') }}</td><td class="num fw-bold">{{ cl.rows_clean }}</td></tr>
   </table></div></div></div>
-  <div class="col-lg-6"><div class="card h-100"><div class="card-header">مقارنة الخوارزميات (5-fold CV)</div><div class="card-body">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">{{ _('مقارنة الخوارزميات (5-fold CV)') }}</div><div class="card-body">
     {% for name, s in metrics.cv.items()|sort(attribute='1.mean', reverse=true) %}
       <div class="prob-row {{ 'top' if name == metrics.algorithm }}"><span>{{ name }}</span>
         <div class="conf-bar"><span style="width: {{ s.mean*100 }}%"></span></div><span class="num">{{ '%.3f'|format(s.mean) }}</span></div>
     {% endfor %}
-    <p class="small muted mt-2 mb-0">المقياس: Macro-F1 (متوسط F1 للفئات الست بالتساوي).</p>
+    <p class="small muted mt-2 mb-0">{{ _('المقياس: Macro-F1 (متوسط F1 للفئات الست بالتساوي).') }}</p>
   </div></div></div>
 </div>
 <div class="row g-4 mb-4">
-  <div class="col-lg-6"><div class="card h-100"><div class="card-header">النتائج على بيانات الاختبار ({{ metrics.n_test }} سجل)</div><div class="table-responsive"><table class="table mb-0 align-middle">
-    <thead><tr><th>الفئة</th><th>Precision</th><th>Recall</th><th>F1</th><th>العدد</th></tr></thead>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">{{ _('النتائج على بيانات الاختبار ({n} سجل)', n=metrics.n_test) }}</div><div class="table-responsive"><table class="table mb-0 align-middle">
+    <thead><tr><th>{{ _('الفئة') }}</th><th>Precision</th><th>Recall</th><th>F1</th><th>{{ _('العدد') }}</th></tr></thead>
     {% for k in metrics.labels %}{% set r = metrics.report[k] %}
       <tr><td>{{ class_ar(k) }}</td><td class="num">{{ '%.2f'|format(r.precision) }}</td><td class="num">{{ '%.2f'|format(r.recall) }}</td><td class="num fw-bold">{{ '%.2f'|format(r['f1-score']) }}</td><td class="num">{{ r.support|int }}</td></tr>
     {% endfor %}
   </table></div></div></div>
-  <div class="col-lg-6"><div class="card h-100"><div class="card-header">أهمية القيم (Permutation importance)</div><div class="card-body">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">{{ _('أهمية القيم (Permutation importance)') }}</div><div class="card-body">
     {% set fi = metrics.feature_importance %}{% set mx = fi.values()|max %}
     {% for f, v in fi.items()|sort(attribute='1', reverse=true) %}{% if loop.index <= 8 %}
       <div class="prob-row"><span class="ltr">{{ f }}</span><div class="conf-bar"><span style="width: {{ (v / mx * 100) if mx > 0 else 0 }}%"></span></div><span class="num">{{ '%.3f'|format(v) }}</span></div>
@@ -75,12 +75,12 @@
 {% endif %}
 
 {% if history %}
-<div class="card"><div class="card-header">سجل التدريب</div><div class="table-responsive"><table class="table mb-0">
-  <thead><tr><th>الإصدار</th><th>الخوارزمية</th><th>السجلات</th><th>Macro-F1</th><th>Accuracy</th><th>التاريخ</th></tr></thead>
+<div class="card"><div class="card-header">{{ _('سجل التدريب') }}</div><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th>{{ _('الإصدار') }}</th><th>{{ _('الخوارزمية') }}</th><th>{{ _('السجلات') }}</th><th>Macro-F1</th><th>Accuracy</th><th>{{ _('التاريخ') }}</th></tr></thead>
   {% for h in history %}<tr><td class="ltr small">{{ h.version }}</td><td>{{ h.algorithm }}</td><td class="num">{{ h.rows_clean }}</td><td class="num">{{ '%.3f'|format(h.macro_f1) }}</td><td class="num">{{ '%.3f'|format(h.accuracy) }}</td><td class="num small">{{ h.trained_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>{% endfor %}
 </table></div></div>
 {% endif %}
 {% endblock %}
 {% block scripts %}
-<script>document.getElementById('trainForm').addEventListener('submit', () => { const b = document.getElementById('trainBtn'); b.disabled = true; b.innerHTML = '<span class="spinner-border spinner-border-sm"></span> جارٍ التدريب…'; });</script>
+<script>document.getElementById('trainForm').addEventListener('submit', () => { const b = document.getElementById('trainBtn'); b.disabled = true; b.innerHTML = '<span class="spinner-border spinner-border-sm"></span> ' + {{ _('جارٍ التدريب…')|tojson }}; });</script>
 {% endblock %}

@@ -1,10 +1,10 @@
 {# Trend chart for one parameter at a time, with the normal range shaded.
    Needs: series (dates + values), ranges (param -> ReferenceRange), sex #}
 {% set bounds = {} %}
-{% for p, r in ranges.items() %}{% set _ = bounds.update({p: r.bounds(sex)}) %}{% endfor %}
+{% for p, r in ranges.items() %}{% set _x = bounds.update({p: r.bounds(sex)}) %}{% endfor %}
 <div class="card">
   <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
-    <span>تطور القيم عبر الزمن</span>
+    <span>{{ _('تطور القيم عبر الزمن') }}</span>
     <select id="paramSel" class="form-select form-select-sm w-auto">
       {% for p in ['HGB','MCV','MCH','MCHC','RBC','HCT','WBC','PLT','LYMp','NEUTp','LYMn','NEUTn','PDW','PCT'] %}
         <option value="{{ p }}">{{ p }} — {{ ranges[p].unit if ranges.get(p) else '' }}</option>
@@ -13,10 +13,10 @@
   </div>
   <div class="card-body">
     {% if series.dates|length < 2 %}
-      <p class="muted mb-0">يظهر الرسم البياني بعد إضافة تحليلين على الأقل.</p>
+      <p class="muted mb-0">{{ _('يظهر الرسم البياني بعد إضافة تحليلين على الأقل.') }}</p>
     {% else %}
-      <div style="height: 320px"><canvas id="trend" role="img" aria-label="رسم تطور القيمة المختارة"></canvas></div>
-      <p class="small muted mt-2 mb-0">المنطقة الخضراء = المدى الطبيعي.</p>
+      <div style="height: 320px"><canvas id="trend" role="img" aria-label="{{ _('رسم تطور القيمة المختارة') }}"></canvas></div>
+      <p class="small muted mt-2 mb-0">{{ _('المنطقة الخضراء = المدى الطبيعي.') }}</p>
     {% endif %}
   </div>
 </div>
@@ -42,7 +42,7 @@
     data: { labels: S.dates, datasets: [{ data: [], borderColor: '#1e3a5f', backgroundColor: '#1e3a5f',
             borderWidth: 2, pointRadius: 5, pointHoverRadius: 7, tension: 0.25 }] },
     options: { maintainAspectRatio: false, plugins: { legend: { display: false },
-               tooltip: { rtl: true } },
+               tooltip: { rtl: {{ 'true' if lang == 'ar' else 'false' }} } },
                scales: { x: { reverse: false, grid: { display: false } },
                          y: { grace: '10%', grid: { color: '#eef1f5' } } } },
     plugins: [band]

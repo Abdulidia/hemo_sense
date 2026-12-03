@@ -1,35 +1,36 @@
 {% extends "base.html" %}
 {% from "_macros.html" import csrf %}
-{% block title %}محادثة مع {{ other.name }}{% endblock %}
+{% block title %}{{ _('محادثة مع {name}', name=other.name) }}{% endblock %}
 {% block content %}
 <div class="page-head"><div>
-  {% if current_user.role == 'doctor' %}<a href="{{ url_for('messages.inbox') }}" class="small"><i class="bi bi-arrow-right"></i> كل المحادثات</a>{% endif %}
-  <h1>{{ other.name }}</h1><p>{{ other.role_ar }}</p></div>
-  {% if current_user.role == 'doctor' %}<a class="btn btn-light border" href="{{ url_for('doctor.patient_record', pid=other.id) }}">ملف المريض</a>{% endif %}
+  {% if current_user.role == 'doctor' %}<a href="{{ url_for('messages.inbox') }}" class="small"><i class="bi {{ back_icon }}"></i> {{ _('كل المحادثات') }}</a>{% endif %}
+  <h1>{{ other.name }}</h1><p>{{ _(other.role_ar) }}</p></div>
+  {% if current_user.role == 'doctor' %}<a class="btn btn-light border" href="{{ url_for('doctor.patient_record', pid=other.id) }}">{{ _('ملف المريض') }}</a>{% endif %}
 </div>
 <div class="chat mb-3" id="chat">
   {% for m in msgs %}
     <div class="bubble {{ 'mine' if m.sender_id == current_user.id else 'theirs' }}" data-id="{{ m.id }}"><div class="txt">{{ m.body }}</div>
-      {% if m.test_id %}<div class="meta"><a href="{{ url_for('patient.test_detail', test_id=m.test_id) }}"><i class="bi bi-paperclip"></i> تحليل {{ m.test.test_date }}</a></div>{% endif %}
+      {% if m.test_id %}<div class="meta"><a href="{{ url_for('patient.test_detail', test_id=m.test_id) }}"><i class="bi bi-paperclip"></i> {{ _('تحليل {date}', date=m.test.test_date) }}</a></div>{% endif %}
       <div class="meta num">{{ m.sent_at.strftime('%Y-%m-%d %H:%M') }}</div></div>
   {% else %}
-    <div class="muted text-center my-auto" id="empty">ابدأ المحادثة بكتابة رسالة.</div>
+    <div class="muted text-center my-auto" id="empty">{{ _('ابدأ المحادثة بكتابة رسالة.') }}</div>
   {% endfor %}
 </div>
 <form method="post" class="card"><div class="card-body">{{ csrf() }}
-  <textarea name="body" rows="2" class="form-control mb-2" placeholder="اكتب رسالتك…" required maxlength="4000"></textarea>
+  <textarea name="body" rows="2" class="form-control mb-2" placeholder="{{ _('اكتب رسالتك…') }}" required maxlength="4000"></textarea>
   <div class="d-flex gap-2 flex-wrap">
     <select name="test_id" class="form-select w-auto">
-      <option value="">بدون إرفاق تحليل</option>
-      {% for t in tests %}<option value="{{ t.id }}" {{ 'selected' if preselect == t.id }}>إرفاق تحليل {{ t.test_date }} — {{ class_ar(t.final_label) }}</option>{% endfor %}
+      <option value="">{{ _('بدون إرفاق تحليل') }}</option>
+      {% for t in tests %}<option value="{{ t.id }}" {{ 'selected' if preselect == t.id }}>{{ _('إرفاق تحليل {date} — {label}', date=t.test_date, label=class_ar(t.final_label)) }}</option>{% endfor %}
     </select>
-    <button class="btn btn-primary px-4 ms-auto"><i class="bi bi-send"></i> إرسال</button>
+    <button class="btn btn-primary px-4 ms-auto"><i class="bi bi-send"></i> {{ _('إرسال') }}</button>
   </div>
 </div></form>
 {% endblock %}
 {% block scripts %}
 <script>
 const chat = document.getElementById('chat');
+const ATTACHED = {{ _('تحليل مرفق')|tojson }};
 chat.scrollTop = chat.scrollHeight;
 let last = Math.max(0, ...[...chat.querySelectorAll('.bubble')].map(b => +b.dataset.id));
 // Poll every 8 seconds for new messages.
@@ -43,7 +44,12 @@ setInterval(async () => {
       d.className = 'bubble ' + (m.mine ? 'mine' : 'theirs');
       d.dataset.id = m.id;
       const x = document.createElement('div'); x.className = 'txt'; x.textContent = m.body; d.appendChild(x);
-      if (m.test) { const a = document.createElement('div'); a.className = 'meta'; a.innerHTML = '<a href="' + m.test + '"><i class="bi bi-paperclip"></i> تحليل مرفق</a>'; d.appendChild(a); }
+      if (m.test) {
+        const a = document.createElement('div'); a.className = 'meta';
+        const link = document.createElement('a'); link.href = m.test;
+        link.innerHTML = '<i class="bi bi-paperclip"></i> '; link.append(ATTACHED);
+        a.appendChild(link); d.appendChild(a);
+      }
       const t = document.createElement('div'); t.className = 'meta num'; t.textContent = m.at; d.appendChild(t);
       chat.appendChild(d); last = Math.max(last, m.id);
       chat.scrollTop = chat.scrollHeight;

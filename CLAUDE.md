@@ -2,8 +2,8 @@
 
 Graduation project: a Flask web app that classifies anemia from a CBC (complete blood count) test
 with a supervised ML model, and lets patients track their tests over time and talk to their doctor.
-The student writes in Arabic; reply in Arabic unless asked otherwise. All user-facing UI text is
-Arabic (RTL); code, identifiers and comments are English.
+The student writes in Arabic; reply in Arabic unless asked otherwise. The UI is Arabic (RTL) by
+default with an English (LTR) switch; code, identifiers and comments are English.
 
 ## Commands
 
@@ -69,6 +69,12 @@ need a DB reset (or add Flask-Migrate if the schema must evolve with real data).
 
 - Keep Arabic UI strings in templates; numbers and units go inside `class="num"` / `class="ltr"`
   spans so bidi does not reorder them.
+- Language switch (`/lang/ar|en`, stored in the session): wrap every UI string in `_('…')`
+  (Jinja global and `app/i18n.py`) and add its English to `app/translations.py`, keyed by the exact
+  Arabic text. Use `{name}` fields for values; `{}` keys translate text already built in Arabic
+  (flash f-strings, rule reasons stored in the DB). A missing entry falls back to Arabic.
+  `base.html` loads `bootstrap.rtl.min.css` or `bootstrap.min.css` and sets `dir` from `lang`;
+  use logical classes (`ms-*`/`me-*`, `text-start`) and `back_icon` instead of left/right.
 - Every patient-data route must check access with `can_view_patient` or `role_required`.
   Admins must not see medical data. Doctor views are written to `audit_log`.
 - Forms post with `csrf_token`. Uploads are stored in `instance/uploads` with random names and

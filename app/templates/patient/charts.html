@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block title %}الرسوم البيانية{% endblock %}
+{% block title %}{{ _('الرسوم البيانية') }}{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>الرسوم البيانية</h1><p>اختر القيمة لرؤية تطورها في كل تحاليلك.</p></div></div>
+<div class="page-head"><div><h1>{{ _('الرسوم البيانية') }}</h1><p>{{ _('اختر القيمة لرؤية تطورها في كل تحاليلك.') }}</p></div></div>
 {% include "_charts.html" %}
 {% endblock %}

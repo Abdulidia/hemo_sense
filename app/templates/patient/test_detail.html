@@ -1,22 +1,22 @@
 {% extends "base.html" %}
 {% from "_macros.html" import status_badge, range_track, csrf, label_pill %}
-{% block title %}نتيجة تحليل {{ t.test_date }}{% endblock %}
+{% block title %}{{ _('نتيجة تحليل {date}', date=t.test_date) }}{% endblock %}
 {% block content %}
 {% set label = t.final_label %}{% set info = CLASS_INFO.get(label, {}) %}
 {% set is_doctor = current_user.role == 'doctor' %}
 <div class="page-head">
   <div>
-    {% if is_doctor %}<a href="{{ url_for('doctor.patient_record', pid=t.patient_id) }}" class="small"><i class="bi bi-arrow-right"></i> ملف {{ t.patient.name }}</a>{% endif %}
-    <h1>نتيجة التحليل</h1>
-    <p><span class="num">{{ t.test_date }}</span>{% if t.lab_name %} · {{ t.lab_name }}{% endif %} · {{ 'مرفوع من ملف' if t.source=='upload' else 'إدخال يدوي' }}</p>
+    {% if is_doctor %}<a href="{{ url_for('doctor.patient_record', pid=t.patient_id) }}" class="small"><i class="bi {{ back_icon }}"></i> {{ _('ملف {name}', name=t.patient.name) }}</a>{% endif %}
+    <h1>{{ _('نتيجة التحليل') }}</h1>
+    <p><span class="num">{{ t.test_date }}</span>{% if t.lab_name %} · {{ t.lab_name }}{% endif %} · {{ _('مرفوع من ملف') if t.source=='upload' else _('إدخال يدوي') }}</p>
   </div>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="{{ url_for('patient.report', test_id=t.id) }}" class="btn btn-primary"><i class="bi bi-file-earmark-pdf"></i> تحميل التقرير PDF</a>
-    {% if t.file_path %}<a href="{{ url_for('patient.original_file', test_id=t.id) }}" target="_blank" class="btn btn-light border"><i class="bi bi-paperclip"></i> الملف الأصلي</a>{% endif %}
+    <a href="{{ url_for('patient.report', test_id=t.id) }}" class="btn btn-primary"><i class="bi bi-file-earmark-pdf"></i> {{ _('تحميل التقرير PDF') }}</a>
+    {% if t.file_path %}<a href="{{ url_for('patient.original_file', test_id=t.id) }}" target="_blank" class="btn btn-light border"><i class="bi bi-paperclip"></i> {{ _('الملف الأصلي') }}</a>{% endif %}
     {% if not is_doctor %}
-      <a href="{{ url_for('messages.inbox') }}?test={{ t.id }}" class="btn btn-light border" id="askDoc"><i class="bi bi-chat-dots"></i> اسأل الطبيب</a>
+      <a href="{{ url_for('messages.inbox') }}?test={{ t.id }}" class="btn btn-light border" id="askDoc"><i class="bi bi-chat-dots"></i> {{ _('اسأل الطبيب') }}</a>
     {% else %}
-      <a href="{{ url_for('messages.thread', uid=t.patient_id, test=t.id) }}" class="btn btn-light border"><i class="bi bi-chat-dots"></i> راسل المريض</a>
+      <a href="{{ url_for('messages.thread', uid=t.patient_id, test=t.id) }}" class="btn btn-light border"><i class="bi bi-chat-dots"></i> {{ _('راسل المريض') }}</a>
     {% endif %}
   </div>
 </div>
@@ -26,89 +26,89 @@
     <div class="result-hero mb-4 {{ 'healthy' if label == 'Healthy' }}">
       <div class="d-flex justify-content-between flex-wrap gap-2">
         <div>
-          <div class="small muted">{{ 'التصنيف المعتمد من الطبيب' if t.review else ('تصنيف النموذج' if c.method == 'ml' else 'تصنيف بالقواعد الطبية') }}</div>
-          <div class="result-label">{{ info.get('ar', label) }}</div>
-          <div class="result-en">{{ label }}</div>
+          <div class="small muted">{{ _('التصنيف المعتمد من الطبيب') if t.review else (_('تصنيف النموذج') if c.method == 'ml' else _('تصنيف بالقواعد الطبية')) }}</div>
+          <div class="result-label">{{ class_ar(label) }}</div>
+          {% if lang == 'ar' %}<div class="result-en">{{ label }}</div>{% endif %}
         </div>
         {% if c.confidence is not none %}
-        <div class="text-center"><div class="stat num">{{ (c.confidence*100)|round|int }}%</div><div class="stat-label">ثقة النموذج</div></div>
+        <div class="text-center"><div class="stat num">{{ (c.confidence*100)|round|int }}%</div><div class="stat-label">{{ _('ثقة النموذج') }}</div></div>
         {% endif %}
       </div>
-      <p class="mt-3 mb-2">{{ info.get('desc','') }}</p>
+      <p class="mt-3 mb-2">{{ _(info.get('desc','')) }}</p>
       {% if t.review and t.review.final_label != c.predicted %}
-        <div class="small muted">النموذج كان قد صنّفها: {{ class_ar(c.predicted) }}</div>
+        <div class="small muted">{{ _('النموذج كان قد صنّفها: {label}', label=class_ar(c.predicted)) }}</div>
       {% endif %}
       {% if info.get('tests') %}
-        <div class="small mt-2"><b>فحوصات قد يطلبها الطبيب للتأكيد:</b> <span class="ltr">{{ info.tests|join(' · ') }}</span></div>
+        <div class="small mt-2"><b>{{ _('فحوصات قد يطلبها الطبيب للتأكيد:') }}</b> <span class="ltr">{{ info.tests|join(' · ') }}</span></div>
       {% endif %}
     </div>
 
     {% if c.probabilities %}
-    <div class="card mb-4"><div class="card-header">احتمال كل فئة</div><div class="card-body">
+    <div class="card mb-4"><div class="card-header">{{ _('احتمال كل فئة') }}</div><div class="card-body">
       {% for k, p in c.probabilities.items() %}
         <div class="prob-row {{ 'top' if loop.first }}"><span>{{ class_ar(k) }}</span>
           <div class="conf-bar"><span style="width: {{ (p*100)|round(1) }}%"></span></div><span class="num">{{ (p*100)|round|int }}%</span></div>
       {% endfor %}
-      {% if c.explanation.tree_path %}<p class="small muted mt-2 mb-0">النموذج شجرة قرار: النسبة هي حصة هذه الفئة بين حالات التدريب التي وصلت لنفس النقطة في الشجرة، وليست يقيناً طبياً.</p>{% endif %}
+      {% if c.explanation.tree_path %}<p class="small muted mt-2 mb-0">{{ _('النموذج شجرة قرار: النسبة هي حصة هذه الفئة بين حالات التدريب التي وصلت لنفس النقطة في الشجرة، وليست يقيناً طبياً.') }}</p>{% endif %}
     </div></div>
     {% endif %}
 
-    <div class="card mb-4"><div class="card-header">لماذا هذه النتيجة؟</div><div class="card-body">
+    <div class="card mb-4"><div class="card-header">{{ _('لماذا هذه النتيجة؟') }}</div><div class="card-body">
       {% set ex = c.explanation %}
       {% if ex.tree_path %}
-        <p class="small muted mb-1">مسار القرار في شجرة القرار (كل شرط اجتازه هذا التحليل):</p>
+        <p class="small muted mb-1">{{ _('مسار القرار في شجرة القرار (كل شرط اجتازه هذا التحليل):') }}</p>
         <ol class="mb-3">{% for s in ex.tree_path %}<li><span class="ltr">{{ s }}</span></li>{% endfor %}</ol>
       {% endif %}
       {% if ex.contributions %}
-        <p class="small muted">القيم التي رفعت احتمال هذه الفئة أكثر من غيرها (بمقارنتها بقيم شخص سليم):</p>
+        <p class="small muted">{{ _('القيم التي رفعت احتمال هذه الفئة أكثر من غيرها (بمقارنتها بقيم شخص سليم):') }}</p>
         <ul class="mb-3">
         {% for k in ex.contributions %}
-          <li><span class="ltr"><b>{{ k.feature }}</b> = {{ k.value }}</span> — رفعت الاحتمال <span class="num">+{{ (k.impact*100)|round|int }}%</span></li>
+          <li><span class="ltr"><b>{{ k.feature }}</b> = {{ k.value }}</span> — {{ _('رفعت الاحتمال') }} <span class="num">+{{ (k.impact*100)|round|int }}%</span></li>
         {% endfor %}
         </ul>
       {% endif %}
-      <p class="small muted mb-1">{{ 'قراءة القيم وفق القواعد الطبية المعروفة:' if c.method == 'ml' else 'خطوات القواعد التي أدت للنتيجة:' }}</p>
-      <ul class="mb-0">{% for r in ex.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+      <p class="small muted mb-1">{{ _('قراءة القيم وفق القواعد الطبية المعروفة:') if c.method == 'ml' else _('خطوات القواعد التي أدت للنتيجة:') }}</p>
+      <ul class="mb-0">{% for r in ex.reasons %}<li>{{ _(r) }}</li>{% endfor %}</ul>
       {% if c.method == 'ml' and c.rule_label and c.rule_label != c.predicted %}
-        <div class="alert alert-light border small mt-3 mb-0">القواعد البسيطة تقترح «{{ class_ar(c.rule_label) }}» بينما النموذج يرجّح «{{ class_ar(c.predicted) }}». هذا الاختلاف يستحق مناقشة الطبيب.</div>
+        <div class="alert alert-light border small mt-3 mb-0">{{ _('القواعد البسيطة تقترح «{rule}» بينما النموذج يرجّح «{model}». هذا الاختلاف يستحق مناقشة الطبيب.', rule=class_ar(c.rule_label), model=class_ar(c.predicted)) }}</div>
       {% endif %}
       {% set sex = t.patient.patient.gender if t.patient.patient else none %}
       {% if c.method == 'ml' and sex == 'F' and 12 <= t.HGB < 13 and c.predicted != 'Healthy' %}
-        <div class="alert alert-info small mt-3 mb-0"><b>ملاحظة:</b> بيانات التدريب لا تحتوي على الجنس، وتعتبر HGB أقل من 13 فقر دم للجميع. عند النساء حدّ منظمة الصحة العالمية هو 12، وقيمتك <span class="num">{{ t.HGB }}</span> فوقه. ناقشي هذه النتيجة مع الطبيب.</div>
+        <div class="alert alert-info small mt-3 mb-0"><b>{{ _('ملاحظة:') }}</b> {{ _('بيانات التدريب لا تحتوي على الجنس، وتعتبر HGB أقل من 13 فقر دم للجميع. عند النساء حدّ منظمة الصحة العالمية هو 12، وقيمتك {hgb} فوقه. ناقشي هذه النتيجة مع الطبيب.', hgb=t.HGB) }}</div>
       {% endif %}
       {% if ex.warnings %}
-        <div class="alert alert-warning small mt-3 mb-0"><b>تنبيه على القيم:</b> {{ ex.warnings|join(' · ') }}. ربما يوجد خطأ في الإدخال.</div>
+        <div class="alert alert-warning small mt-3 mb-0"><b>{{ _('تنبيه على القيم:') }}</b> {% for w in ex.warnings %}{{ _(w) }}{{ ' · ' if not loop.last }}{% endfor %}. {{ _('ربما يوجد خطأ في الإدخال.') }}</div>
       {% endif %}
     </div></div>
   </div>
 
   <div class="col-lg-5">
-    <div class="card mb-4"><div class="card-header">مراجعة الطبيب</div><div class="card-body">
+    <div class="card mb-4"><div class="card-header">{{ _('مراجعة الطبيب') }}</div><div class="card-body">
       {% if t.review %}
         <div class="mb-2"><i class="bi bi-patch-check-fill text-success"></i> <b>{{ t.review.doctor.name }}</b> <span class="small muted num">{{ t.review.reviewed_at.strftime('%Y-%m-%d') }}</span></div>
-        <div>التصنيف المعتمد: {{ label_pill(t.review.final_label) }}</div>
+        <div>{{ _('التصنيف المعتمد:') }} {{ label_pill(t.review.final_label) }}</div>
         {% if t.review.note %}<p class="mt-2 mb-0" style="white-space:pre-wrap">{{ t.review.note }}</p>{% endif %}
       {% elif not is_doctor %}
-        <p class="muted mb-0"><i class="bi bi-hourglass-split"></i> لم يراجع الطبيب هذا التحليل بعد.</p>
+        <p class="muted mb-0"><i class="bi bi-hourglass-split"></i> {{ _('لم يراجع الطبيب هذا التحليل بعد.') }}</p>
       {% endif %}
       {% if is_doctor %}
         <form method="post" action="{{ url_for('doctor.review', test_id=t.id) }}" class="{{ 'mt-3 pt-3 border-top' if t.review }}">{{ csrf() }}
-          <label class="form-label fw-bold">التصنيف النهائي</label>
+          <label class="form-label fw-bold">{{ _('التصنيف النهائي') }}</label>
           <select name="final_label" class="form-select mb-2">
             {% for k in CLASSES %}<option value="{{ k }}" {{ 'selected' if k == label }}>{{ class_ar(k) }}</option>{% endfor %}
           </select>
-          <label class="form-label fw-bold">ملاحظة طبية</label>
-          <textarea name="note" rows="3" class="form-control mb-2" placeholder="مثال: نبدأ مكمل الحديد ونعيد التحليل بعد 8 أسابيع">{{ t.review.note if t.review else '' }}</textarea>
-          <button class="btn btn-primary w-100">{{ 'تحديث المراجعة' if t.review else 'اعتماد' }}</button>
+          <label class="form-label fw-bold">{{ _('ملاحظة طبية') }}</label>
+          <textarea name="note" rows="3" class="form-control mb-2" placeholder="{{ _('مثال: نبدأ مكمل الحديد ونعيد التحليل بعد 8 أسابيع') }}">{{ t.review.note if t.review else '' }}</textarea>
+          <button class="btn btn-primary w-100">{{ _('تحديث المراجعة') if t.review else _('اعتماد') }}</button>
         </form>
       {% endif %}
     </div></div>
 
     {% if prev %}
-    <div class="card mb-4"><div class="card-header d-flex justify-content-between"><span>مقارنة بالتحليل السابق</span>
-      <a class="small" href="{{ url_for('patient.compare_view', patient=t.patient_id, a=prev.id, b=t.id) }}">مقارنة كاملة</a></div>
+    <div class="card mb-4"><div class="card-header d-flex justify-content-between"><span>{{ _('مقارنة بالتحليل السابق') }}</span>
+      <a class="small" href="{{ url_for('patient.compare_view', patient=t.patient_id, a=prev.id, b=t.id) }}">{{ _('مقارنة كاملة') }}</a></div>
       <div class="card-body">
-        <div class="small muted mb-2">السابق: <span class="num">{{ prev.test_date }}</span> — {{ class_ar(prev.final_label) }}</div>
+        <div class="small muted mb-2">{{ _('السابق:') }} <span class="num">{{ prev.test_date }}</span> — {{ class_ar(prev.final_label) }}</div>
         {% for r in cmp if r.param in ('HGB','MCV','MCH','RBC') %}
           <div class="d-flex justify-content-between py-1 border-bottom">
             <span class="ltr">{{ r.param }}</span>
@@ -120,17 +120,17 @@
     {% endif %}
 
     <div class="small muted">
-      {% if c.method == 'ml' %}النموذج: <span class="ltr">{{ c.model_version }}</span>{% else %}صُنّف بالقواعد لأن نموذج التعلّم الآلي لم يُدرَّب بعد.{% endif %}
+      {% if c.method == 'ml' %}{{ _('النموذج:') }} <span class="ltr">{{ c.model_version }}</span>{% else %}{{ _('صُنّف بالقواعد لأن نموذج التعلّم الآلي لم يُدرَّب بعد.') }}{% endif %}
     </div>
   </div>
 </div>
 
-<div class="card mt-2"><div class="card-header">القيم</div><div class="table-responsive">
+<div class="card mt-2"><div class="card-header">{{ _('القيم') }}</div><div class="table-responsive">
 <table class="table align-middle mb-0">
-  <thead><tr><th>المؤشر</th><th>القيمة</th><th>المدى الطبيعي</th><th style="width:22%"></th><th>الحالة</th></tr></thead>
+  <thead><tr><th>{{ _('المؤشر') }}</th><th>{{ _('القيمة') }}</th><th>{{ _('المدى الطبيعي') }}</th><th style="width:22%"></th><th>{{ _('الحالة') }}</th></tr></thead>
   <tbody>
   {% for r in rows %}
-    <tr><td><b class="ltr">{{ r.param }}</b> <span class="small muted">{{ r.label }}</span></td>
+    <tr><td><b class="ltr">{{ r.param }}</b> <span class="small muted">{{ _(r.label) }}</span></td>
       <td class="num fw-bold">{{ r.value }} <span class="small muted fw-normal">{{ r.unit }}</span></td>
       <td class="num small">{% if r.low is not none %}{{ r.low }} – {{ r.high }}{% else %}—{% endif %}</td>
       <td>{{ range_track(r) }}</td>
@@ -139,11 +139,11 @@
   </tbody>
 </table></div></div>
 
-<div class="disclaimer mt-4">هذه النتيجة أداة مساعدة مبنية على تحليل CBC فقط، ولا تُعد تشخيصاً طبياً. ناقشها مع طبيبك.</div>
+<div class="disclaimer mt-4">{{ _('هذه النتيجة أداة مساعدة مبنية على تحليل CBC فقط، ولا تُعد تشخيصاً طبياً. ناقشها مع طبيبك.') }}</div>
 
 {% if not is_doctor %}
-<form method="post" action="{{ url_for('patient.delete_test', test_id=t.id) }}" class="mt-3" onsubmit="return confirm('حذف هذا التحليل نهائياً؟')">{{ csrf() }}
-  <button class="btn btn-link text-danger p-0 small"><i class="bi bi-trash"></i> حذف التحليل</button>
+<form method="post" action="{{ url_for('patient.delete_test', test_id=t.id) }}" class="mt-3" onsubmit="return confirm({{ _('حذف هذا التحليل نهائياً؟')|tojson|forceescape }})">{{ csrf() }}
+  <button class="btn btn-link text-danger p-0 small"><i class="bi bi-trash"></i> {{ _('حذف التحليل') }}</button>
 </form>
 {% endif %}
 {% endblock %}

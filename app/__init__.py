@@ -4,10 +4,13 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from flask import Flask, redirect, render_template, url_for
+from urllib.parse import urlparse
+
+from flask import Flask, redirect, render_template, request, session, url_for
 from flask_login import LoginManager, current_user
 from flask_wtf.csrf import CSRFProtect
 
+from .i18n import LANGS, _, get_lang
 from .models import DEFAULT_RANGES, Message, ReferenceRange, User, db
 
 login_manager = LoginManager()
@@ -35,6 +38,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     login_manager.login_view = "auth.login"
     login_manager.login_message = "سجّل الدخول للمتابعة."
     login_manager.login_message_category = "warning"
+    login_manager.localize_callback = _
 
     from .admin.routes import bp as admin_bp
     from .auth.routes import bp as auth_bp
@@ -49,14 +53,29 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     # Globals (not context) so imported macros can use them too.
     app.jinja_env.globals.update(class_ar=class_ar, CLASS_INFO=CLASS_INFO, CLASSES=CLASSES,
-                                 REQUIRED=REQUIRED)
+                                 REQUIRED=REQUIRED, _=_, get_lang=get_lang)
 
     @app.context_processor
     def inject():
         unread = 0
         if current_user.is_authenticated:
             unread = Message.query.filter_by(receiver_id=current_user.id, is_read=False).count()
-        return {"unread_count": unread}
+        lang = get_lang()
+        return {"unread_count": unread, "lang": lang,
+                "dir": "rtl" if lang == "ar" else "ltr",
+                # "back" arrows point toward the start of the line
+                "back_icon": "bi-arrow-right" if lang == "ar" else "bi-arrow-left"}
+
+    @app.route("/lang/<code>")
+    def set_lang(code):
+        if code in LANGS:
+            session["lang"] = code
+            session.permanent = True  # remember the choice after the browser closes
+        ref = request.referrer
+        # Go back to the same page, but only on this site and never to a POST-only URL.
+        if ref and urlparse(ref).netloc == request.host and not urlparse(ref).path.endswith("/upload"):
+            return redirect(ref)
+        return redirect(url_for("index"))
 
     @app.route("/")
     def index():
@@ -70,15 +89,15 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     @app.errorhandler(403)
     def forbidden(e):
-        return render_template("error.html", code=403, msg="ليست لديك صلاحية لهذه الصفحة."), 403
+        return render_template("error.html", code=403, msg=_("ليست لديك صلاحية لهذه الصفحة.")), 403
 
     @app.errorhandler(404)
     def not_found(e):
-        return render_template("error.html", code=404, msg="الصفحة غير موجودة."), 404
+        return render_template("error.html", code=404, msg=_("الصفحة غير موجودة.")), 404
 
     @app.errorhandler(413)
     def too_large(e):
-        return render_template("error.html", code=413, msg="حجم الملف أكبر من 10 ميغابايت."), 413
+        return render_template("error.html", code=413, msg=_("حجم الملف أكبر من 10 ميغابايت.")), 413
 
     with app.app_context():
         db.create_all()

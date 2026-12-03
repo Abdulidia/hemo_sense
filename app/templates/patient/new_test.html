@@ -1,47 +1,47 @@
 {% extends "base.html" %}
 {% from "_macros.html" import csrf %}
-{% block title %}تحليل جديد{% endblock %}
+{% block title %}{{ _('تحليل جديد') }}{% endblock %}
 {% block content %}
 {% set groups = [
   ('كريات الدم الحمراء', ['HGB','RBC','HCT','MCV','MCH','MCHC']),
   ('كريات الدم البيضاء', ['WBC','NEUTp','LYMp','NEUTn','LYMn']),
   ('الصفائح الدموية', ['PLT','PDW','PCT'])] %}
 {% set sex = current_user.patient.gender %}
-<div class="page-head"><div><h1>تحليل جديد</h1><p>ارفع التقرير لنستخرج القيم، أو أدخلها يدوياً. ستراجع القيم دائماً قبل الحفظ. الحقول المعلَّمة «اختياري» لا يعتمد عليها التصنيف.</p></div></div>
+<div class="page-head"><div><h1>{{ _('تحليل جديد') }}</h1><p>{{ _('ارفع التقرير لنستخرج القيم، أو أدخلها يدوياً. ستراجع القيم دائماً قبل الحفظ. الحقول المعلَّمة «اختياري» لا يعتمد عليها التصنيف.') }}</p></div></div>
 
 {% if not extracted %}
 <div class="card mb-4"><div class="card-body d-flex flex-wrap gap-3 align-items-center">
   <div class="feature-icon"><i class="bi bi-file-earmark-arrow-up"></i></div>
-  <div class="flex-grow-1"><div class="fw-bold">رفع تقرير المختبر</div><div class="small muted">PDF أو PNG أو JPG، حتى 10 ميغابايت.</div></div>
+  <div class="flex-grow-1"><div class="fw-bold">{{ _('رفع تقرير المختبر') }}</div><div class="small muted">{{ _('PDF أو PNG أو JPG، حتى 10 ميغابايت.') }}</div></div>
   <form method="post" action="{{ url_for('patient.upload') }}" enctype="multipart/form-data" class="d-flex gap-2 flex-wrap">{{ csrf() }}
     <input type="file" name="report" accept=".pdf,.png,.jpg,.jpeg" class="form-control" required>
-    <button class="btn btn-outline-primary text-nowrap">استخراج القيم</button>
+    <button class="btn btn-outline-primary text-nowrap">{{ _('استخراج القيم') }}</button>
   </form>
 </div></div>
 {% else %}
-<div class="alert alert-light border"><i class="bi bi-paperclip"></i> سيُحفظ الملف المرفوع مع التحليل. القيم أدناه مستخرجة آلياً — قارنها بالتقرير.</div>
+<div class="alert alert-light border"><i class="bi bi-paperclip"></i> {{ _('سيُحفظ الملف المرفوع مع التحليل. القيم أدناه مستخرجة آلياً — قارنها بالتقرير.') }}</div>
 {% endif %}
 
 <form method="post" action="{{ url_for('patient.new_test') }}" id="cbcForm" novalidate>{{ csrf() }}
   <input type="hidden" name="file_token" value="{{ file_token or form.get('file_token','') }}">
   <div class="card mb-4"><div class="card-body row g-3">
-    <div class="col-md-4"><label class="form-label fw-bold">تاريخ التحليل</label>
+    <div class="col-md-4"><label class="form-label fw-bold">{{ _('تاريخ التحليل') }}</label>
       <input type="date" name="test_date" class="form-control" max="{{ today }}" value="{{ form.get('test_date', today) }}" required></div>
-    <div class="col-md-8"><label class="form-label fw-bold">اسم المختبر (اختياري)</label>
+    <div class="col-md-8"><label class="form-label fw-bold">{{ _('اسم المختبر (اختياري)') }}</label>
       <input name="lab_name" class="form-control" value="{{ form.get('lab_name','') }}"></div>
   </div></div>
 
   {% for title, params in groups %}
-  <div class="card mb-4"><div class="card-header">{{ title }}</div><div class="card-body row g-3">
+  <div class="card mb-4"><div class="card-header">{{ _(title) }}</div><div class="card-body row g-3">
     {% for p in params %}{% set r = ranges.get(p) %}{% set b = r.bounds(sex) if r else (None, None) %}
     <div class="col-sm-6 col-lg-4 input-param">
-      <label class="form-label" for="f_{{ p }}"><span class="ltr">{{ p }}</span> · {{ LABELS_AR[p] }}{% if p not in REQUIRED %} <span class="muted fw-normal small">(اختياري)</span>{% endif %}</label>
+      <label class="form-label" for="f_{{ p }}"><span class="ltr">{{ p }}</span> · {{ _(LABELS_AR[p]) }}{% if p not in REQUIRED %} <span class="muted fw-normal small">{{ _('(اختياري)') }}</span>{% endif %}</label>
       <div class="input-group">
         <input id="f_{{ p }}" name="{{ p }}" type="text" inputmode="decimal" dir="ltr" class="form-control"
                value="{{ values.get(p) if values.get(p) is not none else '' }}" {{ 'required' if p in REQUIRED }}>
         <span class="input-group-text small" dir="ltr">{{ UNITS[p] }}</span>
       </div>
-      {% if b[0] is not none %}<div class="hint">المدى الطبيعي: <span class="num">{{ b[0] }} – {{ b[1] }}</span></div>{% endif %}
+      {% if b[0] is not none %}<div class="hint">{{ _('المدى الطبيعي:') }} <span class="num">{{ b[0] }} – {{ b[1] }}</span></div>{% endif %}
     </div>
     {% endfor %}
   </div></div>
@@ -49,24 +49,26 @@
 
   <div id="consistency" class="alert alert-warning d-none"></div>
   <div class="d-flex gap-2 align-items-center">
-    <button class="btn btn-primary btn-lg px-4"><i class="bi bi-cpu"></i> حفظ وتصنيف</button>
-    <span class="small muted">بالضغط على الحفظ تؤكد أن القيم مطابقة للتقرير.</span>
+    <button class="btn btn-primary btn-lg px-4"><i class="bi bi-cpu"></i> {{ _('حفظ وتصنيف') }}</button>
+    <span class="small muted">{{ _('بالضغط على الحفظ تؤكد أن القيم مطابقة للتقرير.') }}</span>
   </div>
 </form>
 {% endblock %}
 {% block scripts %}
 <script>
 // Live check that MCHC/MCH/MCV agree with HGB, HCT and RBC (catches typing errors).
+const T = {{ {'calc': _('{p} المحسوب من {f} = {calc} بينما المُدخل {given}'), 'title': _('تحقّق من القيم:')}|tojson }};
+const msg = (p, f, calc, given) => T.calc.replace('{p}', p).replace('{f}', f).replace('{calc}', calc).replace('{given}', given);
 const v = id => parseFloat((document.getElementById('f_' + id).value || '').replace(',', '.'));
 function check() {
   const out = [], hgb = v('HGB'), hct = v('HCT'), rbc = v('RBC'), mchc = v('MCHC'), mch = v('MCH'), mcv = v('MCV');
   const off = (calc, given) => isFinite(calc) && isFinite(given) && given > 0 && Math.abs(calc - given) / given > 0.12;
-  if (off(hgb / hct * 100, mchc)) out.push(`MCHC المحسوب من HGB ÷ HCT = ${(hgb / hct * 100).toFixed(1)} بينما المُدخل ${mchc}`);
-  if (off(hgb / rbc * 10, mch)) out.push(`MCH المحسوب من HGB ÷ RBC = ${(hgb / rbc * 10).toFixed(1)} بينما المُدخل ${mch}`);
-  if (off(hct / rbc * 10, mcv)) out.push(`MCV المحسوب من HCT ÷ RBC = ${(hct / rbc * 10).toFixed(1)} بينما المُدخل ${mcv}`);
+  if (off(hgb / hct * 100, mchc)) out.push(msg('MCHC', 'HGB ÷ HCT', (hgb / hct * 100).toFixed(1), mchc));
+  if (off(hgb / rbc * 10, mch)) out.push(msg('MCH', 'HGB ÷ RBC', (hgb / rbc * 10).toFixed(1), mch));
+  if (off(hct / rbc * 10, mcv)) out.push(msg('MCV', 'HCT ÷ RBC', (hct / rbc * 10).toFixed(1), mcv));
   const box = document.getElementById('consistency');
   box.classList.toggle('d-none', !out.length);
-  box.innerHTML = '<b>تحقّق من القيم:</b> ' + out.join(' · ');
+  box.innerHTML = '<b>' + T.title + '</b> ' + out.join(' · ');
 }
 document.querySelectorAll('#cbcForm input[inputmode]').forEach(i => i.addEventListener('input', check));
 check();

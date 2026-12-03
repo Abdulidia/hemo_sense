@@ -1,16 +1,16 @@
 {% extends "base.html" %}
-{% block title %}الرسائل{% endblock %}
+{% block title %}{{ _('الرسائل') }}{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>الرسائل</h1></div></div>
+<div class="page-head"><div><h1>{{ _('الرسائل') }}</h1></div></div>
 <div class="card"><div class="list-group list-group-flush">
 {% for i in items %}
   <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3" href="{{ url_for('messages.thread', uid=i.user.id) }}">
-    <span><b>{{ i.user.name }}</b><br><small class="muted">{{ (i.last.body[:70] ~ ('…' if i.last.body|length > 70 else '')) if i.last else 'لا توجد رسائل بعد' }}</small></span>
+    <span><b>{{ i.user.name }}</b><br><small class="muted">{{ (i.last.body[:70] ~ ('…' if i.last.body|length > 70 else '')) if i.last else _('لا توجد رسائل بعد') }}</small></span>
     <span class="text-nowrap">{% if i.unread %}<span class="badge rounded-pill text-bg-danger">{{ i.unread }}</span>{% endif %}
       <small class="muted num">{{ i.last.sent_at.strftime('%Y-%m-%d') if i.last else '' }}</small></span>
   </a>
 {% else %}
-  <div class="list-group-item muted py-4">{{ 'لا يوجد مرضى مرتبطون بك بعد.' if current_user.role == 'doctor' else 'اربط حسابك بطبيب لتبدأ المراسلة.' }}</div>
+  <div class="list-group-item muted py-4">{{ _('لا يوجد مرضى مرتبطون بك بعد.') if current_user.role == 'doctor' else _('اربط حسابك بطبيب لتبدأ المراسلة.') }}</div>
 {% endfor %}
 </div></div>
 {% endblock %}

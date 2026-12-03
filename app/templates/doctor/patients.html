@@ -1,21 +1,21 @@
 {% extends "base.html" %}
 {% from "_macros.html" import label_pill, trend_badge %}
-{% block title %}المرضى{% endblock %}
+{% block title %}{{ _('المرضى') }}{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>المرضى</h1><p>{{ rows|length }} مريض مرتبط بحسابك.</p></div>
-  <form class="d-flex gap-2"><input name="q" value="{{ q }}" class="form-control" placeholder="بحث بالاسم"><button class="btn btn-light border"><i class="bi bi-search"></i></button></form></div>
+<div class="page-head"><div><h1>{{ _('المرضى') }}</h1><p>{{ _('{n} مريض مرتبط بحسابك.', n=rows|length) }}</p></div>
+  <form class="d-flex gap-2"><input name="q" value="{{ q }}" class="form-control" placeholder="{{ _('بحث بالاسم') }}"><button class="btn btn-light border"><i class="bi bi-search"></i></button></form></div>
 <div class="card">
 {% if rows %}
 <div class="table-responsive"><table class="table table-hover align-middle mb-0">
-  <thead><tr><th>المريض</th><th>التحاليل</th><th>آخر تحليل</th><th>آخر تصنيف</th><th>الاتجاه</th><th></th></tr></thead>
+  <thead><tr><th>{{ _('المريض') }}</th><th>{{ _('التحاليل') }}</th><th>{{ _('آخر تحليل') }}</th><th>{{ _('آخر تصنيف') }}</th><th>{{ _('الاتجاه') }}</th><th></th></tr></thead>
   <tbody>{% for r in rows %}
   <tr><td class="fw-bold">{{ r.p.name }}</td><td class="num">{{ r.n }}</td>
     <td class="num">{{ r.last.test_date if r.last else '—' }}</td>
     <td>{{ label_pill(r.last.final_label) if r.last else '—' }}</td>
     <td>{{ trend_badge(r.progress) if r.progress else '—' }}</td>
-    <td class="text-nowrap"><a class="btn btn-sm btn-light border" href="{{ url_for('doctor.patient_record', pid=r.p.id) }}">الملف</a>
+    <td class="text-nowrap"><a class="btn btn-sm btn-light border" href="{{ url_for('doctor.patient_record', pid=r.p.id) }}">{{ _('الملف') }}</a>
       <a class="btn btn-sm btn-light border" href="{{ url_for('messages.thread', uid=r.p.id) }}"><i class="bi bi-chat-dots"></i></a></td></tr>
   {% endfor %}</tbody></table></div>
-{% else %}<div class="card-body muted">لا يوجد مرضى بعد. شارك كود الدعوة <b class="ltr">{{ current_user.doctor.invite_code }}</b> مع مرضاك.</div>{% endif %}
+{% else %}<div class="card-body muted">{{ _('لا يوجد مرضى بعد. شارك كود الدعوة') }} <b class="ltr">{{ current_user.doctor.invite_code }}</b> {{ _('مع مرضاك.') }}</div>{% endif %}
 </div>
 {% endblock %}

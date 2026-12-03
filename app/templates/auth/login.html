@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 {% from "_macros.html" import csrf %}
-{% block title %}تسجيل الدخول{% endblock %}
+{% block title %}{{ _('تسجيل الدخول') }}{% endblock %}
 {% block content %}
 <div class="row justify-content-center"><div class="col-md-6 col-lg-4">
   <div class="card mt-4"><div class="card-body p-4">
-    <h1 class="h4 mb-4">تسجيل الدخول</h1>
+    <h1 class="h4 mb-4">{{ _('تسجيل الدخول') }}</h1>
     <form method="post">{{ csrf() }}
-      <div class="mb-3"><label class="form-label">البريد الإلكتروني</label>
+      <div class="mb-3"><label class="form-label">{{ _('البريد الإلكتروني') }}</label>
         <input type="email" name="email" class="form-control" dir="ltr" required autofocus></div>
-      <div class="mb-3"><label class="form-label">كلمة المرور</label>
+      <div class="mb-3"><label class="form-label">{{ _('كلمة المرور') }}</label>
         <input type="password" name="password" class="form-control" dir="ltr" required></div>
-      <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="remember" id="rem"><label class="form-check-label" for="rem">تذكّرني</label></div>
-      <button class="btn btn-primary w-100">دخول</button>
+      <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="remember" id="rem"><label class="form-check-label" for="rem">{{ _('تذكّرني') }}</label></div>
+      <button class="btn btn-primary w-100">{{ _('دخول') }}</button>
     </form>
-    <p class="text-center mt-3 mb-0 small">ليس لديك حساب؟ <a href="{{ url_for('auth.register') }}">أنشئ حساباً</a></p>
+    <p class="text-center mt-3 mb-0 small">{{ _('ليس لديك حساب؟') }} <a href="{{ url_for('auth.register') }}">{{ _('أنشئ حساباً') }}</a></p>
   </div></div>
 </div></div>
 {% endblock %}

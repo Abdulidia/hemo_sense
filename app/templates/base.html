@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="{{ lang }}" dir="{{ dir }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Hemo Sense{% endblock %} · Hemo Sense</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.rtl.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.rtl.min.css' if lang == 'ar' else 'vendor/bootstrap/bootstrap.min.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23b4233c' d='M12 2C9 6.5 5 10.5 5 15a7 7 0 0 0 14 0c0-4.5-4-8.5-7-13z'/%3E%3C/svg%3E">
@@ -18,48 +18,54 @@
       <svg class="hs-drop" viewBox="0 0 24 24" aria-hidden="true"><path fill="#b4233c" d="M12 2C9 6.5 5 10.5 5 15a7 7 0 0 0 14 0c0-4.5-4-8.5-7-13z"/><path fill="#fff" d="M9.2 15.2h1.6v-1.6h2.4v1.6h1.6v2.4h-1.6v1.6h-2.4v-1.6H9.2z"/></svg>
       <span>Hemo Sense</span>
     </a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="القائمة"><span class="navbar-toggler-icon"></span></button>
+    {# Language switch: outside the collapsed menu so it stays visible on phones. #}
+    {% set switch_to = 'en' if lang == 'ar' else 'ar' %}
+    <a class="btn btn-light border hs-lang order-lg-last ms-auto ms-lg-2 me-2 me-lg-0" href="{{ url_for('set_lang', code=switch_to) }}"
+       hreflang="{{ switch_to }}" lang="{{ switch_to }}" title="{{ 'Switch to English' if lang == 'ar' else 'التبديل إلى العربية' }}">
+      <i class="bi bi-translate"></i> <span>{{ 'English' if lang == 'ar' else 'العربية' }}</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="{{ _('القائمة') }}"><span class="navbar-toggler-icon"></span></button>
     <div class="collapse navbar-collapse" id="nav">
       <ul class="navbar-nav me-auto ms-3 gap-1">
       {% if current_user.is_authenticated %}
         {% if current_user.role == 'patient' %}
-          <li class="nav-item"><a class="nav-link {{ 'active' if ep=='patient.dashboard' }}" href="{{ url_for('patient.dashboard') }}">لوحتي</a></li>
-          <li class="nav-item"><a class="nav-link {{ 'active' if ep in ('patient.new_test','patient.upload') }}" href="{{ url_for('patient.new_test') }}">تحليل جديد</a></li>
-          <li class="nav-item"><a class="nav-link {{ 'active' if ep in ('patient.history','patient.test_detail') }}" href="{{ url_for('patient.history') }}">السجل</a></li>
-          <li class="nav-item"><a class="nav-link {{ 'active' if ep=='patient.compare_view' }}" href="{{ url_for('patient.compare_view') }}">المقارنة</a></li>
-          <li class="nav-item"><a class="nav-link {{ 'active' if ep=='patient.charts' }}" href="{{ url_for('patient.charts') }}">الرسوم البيانية</a></li>
+          <li class="nav-item"><a class="nav-link {{ 'active' if ep=='patient.dashboard' }}" href="{{ url_for('patient.dashboard') }}">{{ _('لوحتي') }}</a></li>
+          <li class="nav-item"><a class="nav-link {{ 'active' if ep in ('patient.new_test','patient.upload') }}" href="{{ url_for('patient.new_test') }}">{{ _('تحليل جديد') }}</a></li>
+          <li class="nav-item"><a class="nav-link {{ 'active' if ep in ('patient.history','patient.test_detail') }}" href="{{ url_for('patient.history') }}">{{ _('السجل') }}</a></li>
+          <li class="nav-item"><a class="nav-link {{ 'active' if ep=='patient.compare_view' }}" href="{{ url_for('patient.compare_view') }}">{{ _('المقارنة') }}</a></li>
+          <li class="nav-item"><a class="nav-link {{ 'active' if ep=='patient.charts' }}" href="{{ url_for('patient.charts') }}">{{ _('الرسوم البيانية') }}</a></li>
         {% elif current_user.role == 'doctor' %}
-          <li class="nav-item"><a class="nav-link {{ 'active' if ep=='doctor.dashboard' }}" href="{{ url_for('doctor.dashboard') }}">لوحتي</a></li>
-          <li class="nav-item"><a class="nav-link {{ 'active' if ep in ('doctor.patients','doctor.patient_record') }}" href="{{ url_for('doctor.patients') }}">المرضى</a></li>
+          <li class="nav-item"><a class="nav-link {{ 'active' if ep=='doctor.dashboard' }}" href="{{ url_for('doctor.dashboard') }}">{{ _('لوحتي') }}</a></li>
+          <li class="nav-item"><a class="nav-link {{ 'active' if ep in ('doctor.patients','doctor.patient_record') }}" href="{{ url_for('doctor.patients') }}">{{ _('المرضى') }}</a></li>
         {% else %}
-          <li class="nav-item"><a class="nav-link {{ 'active' if ep=='admin.dashboard' }}" href="{{ url_for('admin.dashboard') }}">لوحة المدير</a></li>
-          <li class="nav-item"><a class="nav-link {{ 'active' if ep=='admin.users' }}" href="{{ url_for('admin.users') }}">المستخدمون</a></li>
-          <li class="nav-item"><a class="nav-link {{ 'active' if ep=='admin.model' }}" href="{{ url_for('admin.model') }}">النموذج</a></li>
-          <li class="nav-item"><a class="nav-link {{ 'active' if ep=='admin.ranges' }}" href="{{ url_for('admin.ranges') }}">المدى الطبيعي</a></li>
-          <li class="nav-item"><a class="nav-link {{ 'active' if ep=='admin.audit_log' }}" href="{{ url_for('admin.audit_log') }}">سجل الاطلاع</a></li>
+          <li class="nav-item"><a class="nav-link {{ 'active' if ep=='admin.dashboard' }}" href="{{ url_for('admin.dashboard') }}">{{ _('لوحة المدير') }}</a></li>
+          <li class="nav-item"><a class="nav-link {{ 'active' if ep=='admin.users' }}" href="{{ url_for('admin.users') }}">{{ _('المستخدمون') }}</a></li>
+          <li class="nav-item"><a class="nav-link {{ 'active' if ep=='admin.model' }}" href="{{ url_for('admin.model') }}">{{ _('النموذج') }}</a></li>
+          <li class="nav-item"><a class="nav-link {{ 'active' if ep=='admin.ranges' }}" href="{{ url_for('admin.ranges') }}">{{ _('المدى الطبيعي') }}</a></li>
+          <li class="nav-item"><a class="nav-link {{ 'active' if ep=='admin.audit_log' }}" href="{{ url_for('admin.audit_log') }}">{{ _('سجل الاطلاع') }}</a></li>
         {% endif %}
         {% if current_user.role in ('patient','doctor') %}
-          <li class="nav-item"><a class="nav-link {{ 'active' if ep.startswith('messages.') }}" href="{{ url_for('messages.inbox') }}">الرسائل {% if unread_count %}<span class="badge rounded-pill text-bg-danger">{{ unread_count }}</span>{% endif %}</a></li>
+          <li class="nav-item"><a class="nav-link {{ 'active' if ep.startswith('messages.') }}" href="{{ url_for('messages.inbox') }}">{{ _('الرسائل') }} {% if unread_count %}<span class="badge rounded-pill text-bg-danger">{{ unread_count }}</span>{% endif %}</a></li>
         {% endif %}
       {% else %}
-        <li class="nav-item"><a class="nav-link {{ 'active' if ep=='about' }}" href="{{ url_for('about') }}">عن فقر الدم</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active' if ep=='about' }}" href="{{ url_for('about') }}">{{ _('عن فقر الدم') }}</a></li>
       {% endif %}
       </ul>
       <div class="d-flex align-items-center gap-2">
       {% if current_user.is_authenticated %}
         <div class="dropdown">
           <button class="btn btn-light border dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-person-circle"></i> {{ current_user.name }}</button>
-          <ul class="dropdown-menu dropdown-menu-start">
-            <li><span class="dropdown-item-text small muted">{{ current_user.role_ar }}</span></li>
-            {% if current_user.role != 'admin' %}<li><a class="dropdown-item" href="{{ url_for('auth.profile') }}">الملف الشخصي</a></li>{% endif %}
-            {% if current_user.role == 'patient' %}<li><a class="dropdown-item" href="{{ url_for('patient.link_doctor') }}">طبيبي</a></li>{% endif %}
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><span class="dropdown-item-text small muted">{{ _(current_user.role_ar) }}</span></li>
+            {% if current_user.role != 'admin' %}<li><a class="dropdown-item" href="{{ url_for('auth.profile') }}">{{ _('الملف الشخصي') }}</a></li>{% endif %}
+            {% if current_user.role == 'patient' %}<li><a class="dropdown-item" href="{{ url_for('patient.link_doctor') }}">{{ _('طبيبي') }}</a></li>{% endif %}
             <li><hr class="dropdown-divider"></li>
-            <li><form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="dropdown-item text-danger">تسجيل الخروج</button></form></li>
+            <li><form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="dropdown-item text-danger">{{ _('تسجيل الخروج') }}</button></form></li>
           </ul>
         </div>
       {% else %}
-        <a class="btn btn-light border" href="{{ url_for('auth.login') }}">تسجيل الدخول</a>
-        <a class="btn btn-primary" href="{{ url_for('auth.register') }}">إنشاء حساب</a>
+        <a class="btn btn-light border" href="{{ url_for('auth.login') }}">{{ _('تسجيل الدخول') }}</a>
+        <a class="btn btn-primary" href="{{ url_for('auth.register') }}">{{ _('إنشاء حساب') }}</a>
       {% endif %}
       </div>
     </div>
@@ -70,7 +76,7 @@
   {% with msgs = get_flashed_messages(with_categories=true) %}
     {% if msgs %}<div class="{% block flash_wrap %}{% endblock %}">
       {% for cat, m in msgs %}
-      <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">{{ m }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button></div>
+      <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">{{ _(m) }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ _('إغلاق') }}"></button></div>
       {% endfor %}</div>
     {% endif %}
   {% endwith %}
@@ -78,8 +84,8 @@
 </main>
 
 <footer class="container py-4 border-top mt-4 d-flex flex-wrap justify-content-between gap-2">
-  <span>Hemo Sense — مشروع تخرج لتصنيف فقر الدم من تحليل CBC</span>
-  <span>أداة مساعدة، وليست بديلاً عن التشخيص الطبي.</span>
+  <span>{{ _('Hemo Sense — مشروع تخرج لتصنيف فقر الدم من تحليل CBC') }}</span>
+  <span>{{ _('أداة مساعدة، وليست بديلاً عن التشخيص الطبي.') }}</span>
 </footer>
 <script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
 {% block scripts %}{% endblock %}
