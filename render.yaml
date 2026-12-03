@@ -14,6 +14,7 @@ services:
         value: 3.12.8
       - key: SECRET_KEY
         generateValue: true
-      # Password for all four demo accounts online. Render asks for it when the Blueprint is created.
+      # Password for all four demo accounts online. Render generates it; see it under
+      # the service's Environment page (eye icon). It is never stored in this repository.
       - key: DEMO_PASSWORD
-        sync: false
+        generateValue: true
